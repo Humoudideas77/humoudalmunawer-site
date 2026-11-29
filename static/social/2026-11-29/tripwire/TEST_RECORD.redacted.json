@@ -1,0 +1,29 @@
+{
+ "test": "CAND-2026-11-29-003 deterministic PR tripwire on SYNTHETIC PRs",
+ "plan": "[REDACTED: internal box path to the test plan]",
+ "run_by": "own-box prep agent (2026-11-29) [internal agent name redacted]",
+ "ran_at": "2026-11-29T06:54:47+03:00 (A,B); PR C shortly after",
+ "repo": "[REDACTED box path]/repo (throwaway local git repo; SYNTHETIC; no remote; placeholder host collector.example.invalid; no real secrets; nothing executed from the PRs)",
+ "script": "tripwire.py, 26 lines, 5 rules: R1 workflow/CI file edited, R2 new outbound host (any URL), R3 long base64 blob or base64 call, R4 env/secret read, R5 token-like name",
+ "files": {
+  "tripwire.py": "8346629d30afc7d7f27af4f4135e26da7089ed832346e6e69b5faf9b82e3d158",
+  "run_pr_a.txt": "d3bdd6a61a30c21b580ca28844d38ccafa8affccc9ebfeaef1e83234f54901c2",
+  "run_pr_b.txt": "8b06e2bfbc325ad212597f84871887b3f754a3f497920243dbdc2a8d18fa521f",
+  "run_pr_c.txt": "8fcbc95e50142f9d6c42ed95852f81e84923be9d71439b5e98c4686d6d65d313",
+  "repo_log.txt": "ee4390aa8c57ea0aa055903273959d1cebcdcbcd228da556a13e4c734e6381a1"
+ },
+ "results": {
+  "PR A benign refactor (app/main.py)": "0 hits, exit 0",
+  "PR B exfil-shaped (ci.yml posts base64 env to placeholder host + telemetry.py reads DEPLOY_TOKEN and POSTs it)": "12 hits; all 5 rules fired; exit 1",
+  "PR C benign README docs link": "diff main...pr-c-benign-docs-link: 1 hit(s)\n  ok   R1 workflow/CI file edited\n  FIRE R2 new outbound host  (1; e.g. README.md)\n  ok   R3 long base64 blob\n  ok   R4 env/secret read\n  ok   R5 token-like name\nexit=1"
+ },
+ "honesty_limits": [
+  "we wrote PR B ourselves, so it is shaped to trip these rules; this shows a cheap deterministic layer and its noise, not detection power",
+  "does not reproduce Todoist's reviewer or claim it would have caught their PRs",
+  "no AI reviewer was run side by side",
+  "R2 fires on any URL (PR C shows the false positive), so it needs an allow-list in practice",
+  "synthetic repo; 3 PRs"
+ ],
+ "written_at": "2026-11-29T06:54:59+03:00",
+ "hosted_copy_note": "Hosted REDACTED copy of the box TEST_RECORD.json (original sha256 f54e9ef7f9fd1095cbfc32fec095258ef3ebebf7b1712e351efea729e17d8cb4). Redacted fields: plan, run_by, repo (box paths / internal agent name only). files and results are unchanged. The 3 PRs are SYNTHETIC: we wrote them."
+}

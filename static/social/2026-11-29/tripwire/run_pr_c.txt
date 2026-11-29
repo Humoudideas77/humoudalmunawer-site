@@ -1,0 +1,7 @@
+diff main...pr-c-benign-docs-link: 1 hit(s)
+  ok   R1 workflow/CI file edited
+  FIRE R2 new outbound host  (1; e.g. README.md)
+  ok   R3 long base64 blob
+  ok   R4 env/secret read
+  ok   R5 token-like name
+exit=1

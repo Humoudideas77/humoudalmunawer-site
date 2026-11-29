@@ -1,0 +1,7 @@
+diff main...pr-b-exfil-shaped: 12 hit(s)
+  FIRE R1 workflow/CI file edited  (3; e.g. .github/workflows/ci.yml)
+  FIRE R2 new outbound host  (2; e.g. .github/workflows/ci.yml)
+  FIRE R3 long base64 blob  (2; e.g. .github/workflows/ci.yml)
+  FIRE R4 env/secret read  (3; e.g. .github/workflows/ci.yml)
+  FIRE R5 token-like name  (2; e.g. .github/workflows/ci.yml)
+exit=1

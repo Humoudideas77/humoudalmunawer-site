@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>26-line dumb tripwire: own-box test on 3 synthetic PRs (29 Nov 2026)</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#111}code,pre{font-family:ui-monospace,monospace}pre{background:#f4f4f4;padding:.75rem;overflow:auto}</style>
+</head>
+<body>
+<h1>26-line dumb tripwire: own-box test on 3 synthetic PRs</h1>
+<p>On 29 Nov 2026 we ran an own-box test of a 26-line dumb tripwire (<code>tripwire.py</code>, 5 deterministic rules: R1 workflow/CI file edited, R2 new outbound host (any URL), R3 long base64 blob or base64 call, R4 env/secret read, R5 token-like name) against the diffs of 3 SYNTHETIC pull requests that we wrote ourselves in a throwaway local git repo with no remote, a placeholder host (<code>collector.example.invalid</code>) and no real secrets; nothing from the PRs was executed. Results: PR A (benign refactor) 0 hits; PR B (exfil-shaped: CI file posts base64 env to the placeholder host, plus a file that reads DEPLOY_TOKEN and POSTs it) 12 hits, all 5 rules fired; PR C (benign README docs link) 1 hit, R2 new outbound host on README.md, a false positive. Limits: we wrote PR B ourselves, so it is shaped to trip these rules; this shows a cheap deterministic layer and its noise, not detection power. It does not reproduce Todoist's reviewer or claim it would have caught their PRs, no AI reviewer was run side by side, and R2 fires on any URL, so it needs an allow-list in practice.</p>
+<h2>Files</h2>
+<ul>
+<li><a href="/static/social/2026-11-29/tripwire/tripwire.py">tripwire.py</a> (sha256 8346629d30afc7d7f27af4f4135e26da7089ed832346e6e69b5faf9b82e3d158)</li>
+<li><a href="/static/social/2026-11-29/tripwire/run_pr_a.txt">run_pr_a.txt</a> (sha256 d3bdd6a61a30c21b580ca28844d38ccafa8affccc9ebfeaef1e83234f54901c2)</li>
+<li><a href="/static/social/2026-11-29/tripwire/run_pr_b.txt">run_pr_b.txt</a> (sha256 8b06e2bfbc325ad212597f84871887b3f754a3f497920243dbdc2a8d18fa521f)</li>
+<li><a href="/static/social/2026-11-29/tripwire/run_pr_c.txt">run_pr_c.txt</a> (sha256 8fcbc95e50142f9d6c42ed95852f81e84923be9d71439b5e98c4686d6d65d313)</li>
+<li><a href="/static/social/2026-11-29/tripwire/repo_log.txt">repo_log.txt</a> (synthetic repo commit log; sha256 ee4390aa8c57ea0aa055903273959d1cebcdcbcd228da556a13e4c734e6381a1)</li>
+<li><a href="/static/social/2026-11-29/tripwire/TEST_RECORD.redacted.json">TEST_RECORD.redacted.json</a> (test record with box paths redacted; original sha256 f54e9ef7f9fd1095cbfc32fec095258ef3ebebf7b1712e351efea729e17d8cb4)</li>
+</ul>
+<p>The script, run outputs and commit log are byte-identical to the box test files (hashes above).</p>
+</body>
+</html>
