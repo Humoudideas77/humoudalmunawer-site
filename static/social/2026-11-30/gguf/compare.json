@@ -1,0 +1,58 @@
+{
+  "tool": "gguf-radar",
+  "version": "0.1.4",
+  "authenticated": false,
+  "target": "qwen2.5-0.5b-instruct-q2_k.gguf",
+  "result": "OLDER",
+  "groups": [
+    {
+      "files": [
+        "qwen2.5-0.5b-instruct-q2_k.gguf"
+      ],
+      "result": "OLDER",
+      "older_commit": {
+        "id": "f0ef055f4ec271c837b6d52bc7a4a94de0789a57",
+        "date": "2024-09-18T11:13:39.000Z"
+      },
+      "base": {
+        "repo_id": "Qwen/Qwen2.5-0.5B-Instruct",
+        "revision": "main",
+        "local_path": null,
+        "origin": "option",
+        "reason": "The base was given with --base."
+      },
+      "base_template_source": "Qwen/Qwen2.5-0.5B-Instruct/tokenizer_config.json",
+      "comparisons": [
+        {
+          "name": "default",
+          "status": "DIFFERENT",
+          "exact": false,
+          "base_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+          "target_sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4",
+          "diff": [
+            "--- base:default",
+            "+++ target:default",
+            "@@ -10,7 +10,7 @@",
+            "         {{- \"\\n\" }}",
+            "         {{- tool | tojson }}",
+            "     {%- endfor %}",
+            "-    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}",
+            "+    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}}\\n</tool_call><|im_end|>\\n\" }}",
+            " {%- else %}",
+            "     {%- if messages[0]['role'] == 'system' %}",
+            "         {{- '<|im_start|>system\\n' + messages[0]['content'] + '<|im_end|>\\n' }}"
+          ],
+          "base_findings": [],
+          "target_findings": [],
+          "findings_only_in_target": []
+        }
+      ],
+      "error": null,
+      "error_has_lines": false
+    }
+  ],
+  "skipped_files": [],
+  "later_shards": [],
+  "note": null,
+  "error": null
+}

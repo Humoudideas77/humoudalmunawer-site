@@ -1,0 +1,44 @@
+{
+  "tool": "gguf-radar",
+  "version": "0.1.4",
+  "authenticated": false,
+  "targets_scanned": 1,
+  "results": [
+    {
+      "target": "qwen2.5-0.5b-instruct-q2_k.gguf",
+      "repo_id": null,
+      "verdict": "CLEAN",
+      "files": [
+        {
+          "target": "qwen2.5-0.5b-instruct-q2_k.gguf",
+          "source_type": "local",
+          "verdict": "CLEAN",
+          "file_size": 415182688,
+          "bytes_inspected": 415182688,
+          "gguf_version": 3,
+          "architecture": "qwen2",
+          "alignment": 32,
+          "expected_eof": 415182688,
+          "overlay_bytes": 0,
+          "overlay_magic": [],
+          "overlay_entropy": 0.0,
+          "slack_nonzero_bytes": 0,
+          "zero_scale_data_blocks": 0,
+          "zero_scale_uncompared_blocks": 0,
+          "dead_block_payloads": 0,
+          "zero_scale_content": [],
+          "zero_scale_tensors": [],
+          "neg_zero_scales": 0,
+          "duplicate_keys": [],
+          "anomalies": [],
+          "template_risk_score": 0,
+          "template_sha256": "d5495a1e5db0611132a97e46a65dbb64a642a499421228b9c8b93229097fa9a4",
+          "template_findings": [],
+          "error": null
+        }
+      ],
+      "files_not_scanned": [],
+      "error": null
+    }
+  ]
+}

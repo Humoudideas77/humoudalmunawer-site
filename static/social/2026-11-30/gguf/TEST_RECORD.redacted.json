@@ -1,0 +1,125 @@
+{
+ "test_id": "TEST-2026-11-30-GGUF-SCAN",
+ "run_by": "SOCIAL (Humoud Almunawer)",
+ "run_window_kuwait": "2026-11-30T06:55:31+03:00 to 06:56:29+03:00",
+ "box_dir": "[redacted box path]",
+ "REAL_RUN": true,
+ "simulated": false,
+ "tool": {
+  "name": "gguf-radar",
+  "version": "gguf-radar 0.1.4",
+  "source": "PyPI wheel gguf_radar-0.1.4-py3-none-any.whl",
+  "wheel_sha256": "48b6e1f7bac6e76608ed746677e3aa44143c364e24b5d6f7adb71be8214623fe",
+  "pypi_upload_time_utc": "2026-11-29T22:18:48",
+  "repo": "https://github.com/Root0ne/gguf-radar",
+  "install": "throwaway venv .venv; wheel read for subprocess/socket use before install: only urllib calls to Hugging Face API found",
+  "python": "3.13.5"
+ },
+ "research_reference": "https://malspark.com/blog/malicious-gguf-models-hugging-face/ (Malspark; not re-verified by this run; Researchy owns the fact check)",
+ "steps": [
+  {
+   "n": 1,
+   "cmd": "find / -xdev -name '*.gguf'",
+   "at": "2026-11-30T06:55:31+03:00",
+   "result": "no GGUF files on the box before the test (find_gguf.txt empty)",
+   "exit": 0
+  },
+  {
+   "n": 2,
+   "cmd": "python3 -m venv .venv; pip install wheel (gguf-radar 0.1.4)",
+   "at": "2026-11-30T06:55:50+03:00 approx",
+   "exit": 0
+  },
+  {
+   "n": 3,
+   "cmd": "curl -L https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q2_k.gguf",
+   "publisher": "Qwen (original publisher org repo, not a re-upload); repo sha 9217f5db79a29953eb74d5343926648285ec7e67, lastModified 2024-09-20",
+   "file": "qwen2.5-0.5b-instruct-q2_k.gguf",
+   "bytes": 415182688,
+   "sha256": "9ee36184e616dfc76df4f5dd66f908dbde6979524ae36e6cefb67f532f798cb8",
+   "started": "06:56:04",
+   "ended": "06:56:26",
+   "exit": 0
+  },
+  {
+   "n": 4,
+   "cmd": "gguf-radar scan --no-token --no-color --json scan.json qwen2.5-0.5b-instruct-q2_k.gguf",
+   "started": "06:56:27",
+   "ended": "06:56:28",
+   "exit": 0,
+   "result": "CLEAN; Summary MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0; GGUF v3, arch=qwen2, 415.18 MB"
+  },
+  {
+   "n": 5,
+   "cmd": "gguf-radar compare-template --no-token --base Qwen/Qwen2.5-0.5B-Instruct --json compare.json qwen2.5-0.5b-instruct-q2_k.gguf",
+   "started": "06:56:28",
+   "ended": "06:56:29",
+   "exit": 0,
+   "result": "verdict OLDER: the file's chat template equals an earlier version of the base (commit f0ef055f4ec2 from 2024-09-18), 'nothing shows that it was edited'; template check findings in base and target: none; one diff line in the tool-call JSON example braces ({ vs {{)."
+  }
+ ],
+ "result_summary": "One clean file from the original publisher: scan CLEAN; compare-template OLDER (template matches an earlier base commit, not a tamper finding, tool says the difference needs a manual look).",
+ "limits": [
+  "One file only; a CLEAN scan proves that file, not the box or any other download.",
+  "gguf-radar is a young tool (0.1.4 uploaded 2026-11-29 UTC); our run does not validate its detection rate.",
+  "The file is from 2024-09; \"OLDER\" is a version-lag signal, not a malware finding.",
+  "Nothing was loaded or run; no malicious sample was downloaded (Mir2k or any named bad repo NOT touched)."
+ ],
+ "outputs": {
+  "find_gguf.txt": {
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "bytes": 0
+  },
+  "scan.out": {
+   "sha256": "7e0e51bd735469d1d009e2fd21b3902f53765231acd905a036cca1411e1da1e8",
+   "bytes": 275
+  },
+  "scan.json": {
+   "sha256": "ce4a064a0915ed2e69595fb327a53023c4cc27858def63f8c86a4d415fb48833",
+   "bytes": 1255
+  },
+  "compare.out": {
+   "sha256": "8a5c61eabc740fdc4901b8cfb3d8430b47328e1100e81227bbe97de4e0ab4c4c",
+   "bytes": 1453
+  },
+  "compare.json": {
+   "sha256": "35efbfefe3139b6d8ba843d944a551d82951f33fb37cb9a98cd8d6bf76427033",
+   "bytes": 2258
+  },
+  "steps.log": {
+   "sha256": "d9a8f12d341403e11d5c408947e61f739141a96651d55a46d06d427c1a4ae6af",
+   "bytes": 256
+  },
+  "pip_freeze.txt": {
+   "sha256": "b4ecb9a447814cbb9674d131b017df79535f2c667e1f1ab5b3cb9803f60e17dd",
+   "bytes": 210
+  },
+  "wheel_sha256.txt": {
+   "sha256": "13d2aa7a365db6ae65a585084cec51b609b9d62aca5eaca24ca4d17d5d8c52e7",
+   "bytes": 106
+  },
+  "gguf_sha256.txt": {
+   "sha256": "04879b9f4d2744f02a4327a2e85eda4bc63cc43ee0019f1b0b170f2dcb9fbcbd",
+   "bytes": 98
+  },
+  "run_test.sh": {
+   "sha256": "21b52cd16c865862765b7bf8d85473293d96f63e46c57def8fec8debf0f3e358",
+   "bytes": 756
+  },
+  "version.txt": {
+   "sha256": "1d9ebfd6ee90ecdeffaca27cd1450dd9cbf51adcc80846f0114485b7f0147ebb",
+   "bytes": 17
+  }
+ },
+ "raw_log": [
+  "2026-11-30T06:56:04+03:00 START download",
+  "2026-11-30T06:56:26+03:00 END download exit=0",
+  "2026-11-30T06:56:27+03:00 START scan",
+  "2026-11-30T06:56:28+03:00 END scan exit=0",
+  "2026-11-30T06:56:28+03:00 START compare",
+  "2026-11-30T06:56:29+03:00 END compare exit=0",
+  "done"
+ ],
+ "screenshot_material_for_stills": "terminal captures of: find_gguf.txt command; scan.out; compare.out (verdict OLDER lines); these are also the real pages for the weekly LinkedIn carousel (due to SOCIAL 1 Dec) per t1239u; no screenshots exist yet: Stills builds from these files.",
+ "written_at": "2026-11-30T06:57:14+03:00"
+}

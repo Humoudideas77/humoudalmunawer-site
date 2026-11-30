@@ -1,0 +1,6 @@
+[CLEAN] qwen2.5-0.5b-instruct-q2_k.gguf
+  [CLEAN] qwen2.5-0.5b-instruct-q2_k.gguf
+      Info: GGUF v3, arch=qwen2, size=415.18 MB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+JSON report written to: scan.json
