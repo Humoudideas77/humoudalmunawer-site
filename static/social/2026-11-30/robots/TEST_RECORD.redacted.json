@@ -1,0 +1,23 @@
+{
+ "test": "TEST-2026-11-30-AMAZON-ROBOTS-RECHECK",
+ "run_by": "SOCIAL (Humoud Almunawer)",
+ "REAL_RUN": true,
+ "url": "https://www.amazon.com/robots.txt",
+ "fetch_command": "curl -sS -A \"Mozilla/5.0 (compatible; box-check)\" https://www.amazon.com/robots.txt",
+ "fetched_at": "2026-11-30T06:57:46+03:00",
+ "http": 200,
+ "bytes": 7947,
+ "files": {
+  "amazon_robots.txt": "74fa27e28cd9d80bdd155ffecf3a033ea2e195a80c83d6fa46acb20665c3cb4d",
+  "parse_output.txt": "1c2d50c9a053491a24d0dd8a31ecc8348a522822238f12573c157554ed121f0e",
+  "parse_groups.py": "b6c703e6fb6c5321d93498f9730a2ae778d236811617e134119be3fad4264a36",
+  "fetch_meta.txt": "2d05e7cf47b6402149bf94b21ccd54156210caccbd75ac3765be967f35568885"
+ },
+ "result": "groups=101, distinct_user_agents=100; all 15 named AI agents (GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-User, Claude-SearchBot, PerplexityBot, Perplexity-User, Google-Extended, GoogleAgent-Shopping, GoogleAgent-Mariner, meta-externalagent, CCBot, Copilot, Gemini-Deep-Research) listed with Disallow: /",
+ "unchanged_vs_29_nov": "byte-identical to the 29 Nov amazon_robots.txt (sha256 74fa27e28cd9d80bdd155ffecf3a033ea2e195a80c83d6fa46acb20665c3cb4d); 29 Nov TEST_RECORD sha256 aa4790fcb127e6fec44ed07f376bb0cc8226c9762ba9ee6aa63e845c2ef5cf59",
+ "honesty_limits": [
+  "robots.txt is a request file, not proof of enforcement or a ban",
+  "the file names these agents; it says nothing about what Amazon does at the network layer"
+ ],
+ "written_at": "2026-11-30T06:57:58+03:00"
+}

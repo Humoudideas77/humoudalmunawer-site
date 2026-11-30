@@ -1,0 +1,16 @@
+groups=101 distinct_user_agents=100
+GPTBot                 Disallow: /
+ChatGPT-User           Disallow: /
+OAI-SearchBot          Disallow: /
+ClaudeBot              Disallow: /
+Claude-User            Disallow: /
+Claude-SearchBot       Disallow: /
+PerplexityBot          Disallow: /
+Perplexity-User        Disallow: /
+Google-Extended        Disallow: /
+GoogleAgent-Shopping   Disallow: /
+GoogleAgent-Mariner    Disallow: /
+meta-externalagent     Disallow: /
+CCBot                  Disallow: /
+Copilot                Disallow: /
+Gemini-Deep-Research   Disallow: /
