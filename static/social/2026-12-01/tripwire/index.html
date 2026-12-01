@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>26-line tripwire: 1 Dec 2026 re-run on 3 synthetic PRs</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#111}code,pre{font-family:ui-monospace,monospace}pre{background:#f4f4f4;padding:.75rem;overflow:auto}</style>
+</head>
+<body>
+<h1>26-line tripwire: 1 Dec 2026 re-run on 3 synthetic PRs</h1>
+<p>On 1 Dec 2026 at 07:10:21 Kuwait time we re-ran the same 26-line tripwire (<code>tripwire.py</code>, sha256 8346629d30afc7d7f27af4f4135e26da7089ed832346e6e69b5faf9b82e3d158) on the same three SYNTHETIC pull requests in the throwaway local repo (no remote; nothing from the PRs was executed; no network). Results were byte-identical to the 29 Nov run: PR A (benign refactor) 0 hits, exit 0; PR B (exfil-shaped) 12 hits, all 5 rules fired, exit 1; PR C (benign README docs link) 1 hit, R2 new outbound host on README.md, exit 1. Limits are the same as the 29 Nov record: we wrote PR B to trip these rules; this is not a detection-power claim; it does not reproduce Todoist's reviewer or claim it would have caught their PRs. The 29 Nov files are at <a href="/static/social/2026-11-29/tripwire">/static/social/2026-11-29/tripwire</a>.</p>
+<h2>Files</h2>
+<ul>
+<li><a href="/static/social/2026-12-01/tripwire/tripwire.py">tripwire.py</a> (sha256 8346629d30afc7d7f27af4f4135e26da7089ed832346e6e69b5faf9b82e3d158)</li>
+<li><a href="/static/social/2026-12-01/tripwire/run_pr_a.txt">run_pr_a.txt</a> (sha256 d3bdd6a61a30c21b580ca28844d38ccafa8affccc9ebfeaef1e83234f54901c2)</li>
+<li><a href="/static/social/2026-12-01/tripwire/run_pr_b.txt">run_pr_b.txt</a> (sha256 8b06e2bfbc325ad212597f84871887b3f754a3f497920243dbdc2a8d18fa521f)</li>
+<li><a href="/static/social/2026-12-01/tripwire/run_pr_c.txt">run_pr_c.txt</a> (sha256 8fcbc95e50142f9d6c42ed95852f81e84923be9d71439b5e98c4686d6d65d313)</li>
+<li><a href="/static/social/2026-12-01/tripwire/repo_log.txt">repo_log.txt</a> (synthetic repo commit log; sha256 ee4390aa8c57ea0aa055903273959d1cebcdcbcd228da556a13e4c734e6381a1)</li>
+<li><a href="/static/social/2026-12-01/tripwire/start.txt">start.txt</a> (sha256 611f71815934cb59c390bab9e988b5aeca16e48f0db1654e343e541de5572740; byte-identical)</li>
+<li><a href="/static/social/2026-12-01/tripwire/end.txt">end.txt</a> (sha256 611f71815934cb59c390bab9e988b5aeca16e48f0db1654e343e541de5572740; byte-identical)</li>
+<li><a href="/static/social/2026-12-01/tripwire/TEST_RECORD.redacted.json">TEST_RECORD.redacted.json</a> (test record with box paths and internal desk wording redacted; original sha256 845960f8fe1a6c7899a659ee1a3b156f20e923dce15dd38d3a13dc9d2cd6d7ce)</li>
+</ul>
+<p>The script, run outputs and commit log are byte-identical to the box re-run files (hashes above), and the run outputs and log also match the 29 Nov files.</p>
+</body>
+</html>

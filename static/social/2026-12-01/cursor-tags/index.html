@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>@Cursor mention-tag scan: own-box test (1 Dec 2026)</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#111}code,pre{font-family:ui-monospace,monospace}pre{background:#f4f4f4;padding:.75rem;overflow:auto}</style>
+</head>
+<body>
+<h1>@Cursor mention-tag scan: own-box test</h1>
+<p>On 1 Dec 2026 (06:57:15 to 06:57:25 Kuwait time) we ran a read-only ripgrep scan of our own workspace for <code>@Cursor</code> mention tags (PCRE <code>(?&lt;![\w.])@[Cc]ursor\b(?!\.)</code>; no sign-in, no network). Results: 0 of our own workflow, YAML, template, code or doc files contained the tag. 5 research-capture files held other people's posts with the tag, and 19 internal notes files only discussed the change. Limits: this is one workspace only; a read-only box search cannot see GitHub, Slack, Linear or Jira settings. The Dec 7 <code>@Cursor</code> to <code>@Build</code> change itself was not tested here.</p>
+<h2>Files</h2>
+<ul>
+<li><a href="/static/social/2026-12-01/cursor-tags/scan.out">scan.out</a> (hosted copy redacts the box path in the first label line; original sha256 95936b4bb694efad87878034397c0c5d39c0ac26918fa940417d772f32700463; hosted sha256 910be07efcf175c85c17a8946b5b71b347072b087a8715938978ff8c5fb1bbe2)</li>
+<li><a href="/static/social/2026-12-01/cursor-tags/run_test.sh">run_test.sh</a> (hosted copy redacts the box path; original sha256 e1f5e70de5a112cda3163bce091d7f4475bc137fda8f38535a09461416c24620; hosted sha256 b60d87d1ee44a2c1c06e531c1b3ca2462b754e4e9866a1e88bc5f8fb643e3811)</li>
+<li><a href="/static/social/2026-12-01/cursor-tags/start.txt">start.txt</a> (sha256 5420d9dc228dad94621f546f13461ca7dafddd0edce658e4d40d84941f8a19ab; byte-identical)</li>
+<li><a href="/static/social/2026-12-01/cursor-tags/end.txt">end.txt</a> (sha256 e0778595669baca6bcce1041afa167754c68f523bb7a5fd23a6b833bfa17d957; byte-identical)</li>
+<li><a href="/static/social/2026-12-01/cursor-tags/TEST_RECORD.redacted.json">TEST_RECORD.redacted.json</a> (test record with box paths redacted; original sha256 39dcadd6e7c9602d104c80eb2fe62bd4919516c0792b2751d01bf84afa5e7967)</li>
+</ul>
+<p>The counts in the hosted <code>scan.out</code> are unchanged (0, 0, 5, 19). <code>hits_raw.txt</code> was not published.</p>
+</body>
+</html>

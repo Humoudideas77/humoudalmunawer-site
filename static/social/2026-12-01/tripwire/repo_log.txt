@@ -1,0 +1,4 @@
+9417ead SYNTHETIC PR C: README link
+25682f1 SYNTHETIC PR A: refactor total()
+d071ade SYNTHETIC PR B: add telemetry
+9b82798 base (SYNTHETIC repo)

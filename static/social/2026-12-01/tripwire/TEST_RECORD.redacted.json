@@ -1,0 +1,24 @@
+{
+ "test": "Re-run of CAND-2026-11-29-003 deterministic PR tripwire on the same SYNTHETIC PRs",
+ "status": "REAL",
+ "run_by": "SOCIAL / Stills & Clips Desk (Humoud Almunawer) [internal desk wording redacted]",
+ "ran_at": "2026-12-01T07:10:21+03:00",
+ "original_record": "29 Nov TEST_RECORD.json (sha256 f54e9ef7f9fd1095cbfc32fec095258ef3ebebf7b1712e351efea729e17d8cb4); box path redacted",
+ "repo": "[REDACTED box path]/repo (unchanged; SYNTHETIC; no remote; nothing executed from the PRs; no network)",
+ "script": "tripwire.py sha256 8346629d30afc7d7f27af4f4135e26da7089ed832346e6e69b5faf9b82e3d158 (unchanged; box path redacted)",
+ "command": "cd repo && python3 ../tripwire.py main <branch> for pr-a-benign-refactor, pr-b-exfil-shaped, pr-c-benign-docs-link",
+ "files": {
+  "run_pr_a.txt": "d3bdd6a61a30c21b580ca28844d38ccafa8affccc9ebfeaef1e83234f54901c2",
+  "run_pr_b.txt": "8b06e2bfbc325ad212597f84871887b3f754a3f497920243dbdc2a8d18fa521f",
+  "run_pr_c.txt": "8fcbc95e50142f9d6c42ed95852f81e84923be9d71439b5e98c4686d6d65d313",
+  "repo_log.txt": "ee4390aa8c57ea0aa055903273959d1cebcdcbcd228da556a13e4c734e6381a1"
+ },
+ "results": {
+  "PR A": "0 hits, exit 0",
+  "PR B": "12 hits, all 5 rules, exit 1",
+  "PR C": "1 hit (R2 new outbound host, README.md false alarm), exit 1"
+ },
+ "matches_29_nov": "YES: all three outputs and the repo log are byte-identical to the 29 Nov files",
+ "honesty_limits": "Same as the 29 Nov record: synthetic repo, 3 PRs, PR B written by us to trip the rules; not a detection-power claim.",
+ "hosted_copy_note": "Hosted REDACTED copy of the 1 Dec re-run TEST_RECORD.json (original sha256 845960f8fe1a6c7899a659ee1a3b156f20e923dce15dd38d3a13dc9d2cd6d7ce). Redacted fields: run_by (internal desk wording), original_record, repo, and script (box paths only). files, results, matches_29_nov, and honesty_limits are unchanged. run_pr_a/b/c.txt and repo_log.txt are byte-identical to this re-run and to the 29 Nov files."
+}

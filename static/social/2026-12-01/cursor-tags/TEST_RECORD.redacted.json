@@ -1,0 +1,20 @@
+{
+ "test": "cursor-tags-before-dec-7",
+ "date": "2026-12-01",
+ "status": "REAL",
+ "started_at": "2026-12-01T06:57:15+03:00",
+ "ended_at": "2026-12-01T06:57:25+03:00",
+ "command": "run_test.sh (box path redacted) (ripgrep, PCRE '(?<![\\w.])@[Cc]ursor\\b(?!\\.)', read-only, no sign-in, no network)",
+ "scope": "our own workspace on the box (our own code, docs, workflow/template files)",
+ "results": {
+  "own_workflow_files_with_tag": 0,
+  "own_code_and_docs_files_with_tag": 0,
+  "other_peoples_research_captures_with_tag": 5,
+  "internal_notes_files_mentioning_tag": 19
+ },
+ "reading": "No @Cursor mention tag in any workflow, YAML, template, code or doc file of our own workspace. The 5 capture files hold other people's posts; the 19 notes files only discuss the change. One workspace only: this is not a check of GitHub/Slack/Linear/Jira settings, which a read-only box search cannot see.",
+ "scan_out_sha256": "95936b4bb694efad87878034397c0c5d39c0ac26918fa940417d772f32700463",
+ "run_test_sh_sha256": "e1f5e70de5a112cda3163bce091d7f4475bc137fda8f38535a09461416c24620",
+ "fact_basis_not_tested": "Dec 7 @Cursor -> @Build change comes from grok.com/news/cursor-is-now-grok-build (not tested here)",
+ "hosted_copy_note": "Hosted REDACTED copy of the box test record (original sha256 39dcadd6e7c9602d104c80eb2fe62bd4919516c0792b2751d01bf84afa5e7967). Redacted fields: command (box path to run_test.sh), scope (box path prefix). results, reading, and file shas are unchanged. Hosted scan.out and run_test.sh also replace the box workspace-root path with '[box workspace root]'; original scan.out sha256 95936b4bb694efad87878034397c0c5d39c0ac26918fa940417d772f32700463; original run_test.sh sha256 e1f5e70de5a112cda3163bce091d7f4475bc137fda8f38535a09461416c24620. hits_raw.txt was not hosted (other people's post text and internal capture paths)."
+}
