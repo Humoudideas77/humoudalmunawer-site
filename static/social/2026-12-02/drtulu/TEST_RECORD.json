@@ -1,0 +1,118 @@
+{
+ "test_id": "TEST-2026-12-02-DR-TULU-2-CPU",
+ "run_by": "SOCIAL (Humoud Almunawer) [internal desk wording redacted]",
+ "REAL_RUN": true,
+ "simulated": false,
+ "run_window_kuwait": "2026-12-02T06:50:49+03:00 (download start) to 2026-12-02T06:59:30+03:00 (run 2 end)",
+ "box_dir": "[redacted box path]",
+ "box": {
+  "vcpu": 8,
+  "cpu": "Intel(R) Xeon(R) Processor (lscpu)",
+  "ram_total_bytes": 16779689984,
+  "ram_note": "15.6 GiB total per free -b; 'free -g' shows 15",
+  "gpu": "none (CPU backend)"
+ },
+ "model": {
+  "repo": "bartowski/allenai_DR-Tulu2-4B-GGUF",
+  "file": "allenai_DR-Tulu2-4B-Q4_K_M.gguf",
+  "bytes": 2736583872,
+  "size_display": "2.74 GB (2.54 GiB per llama-bench)",
+  "sha256": "06507ef35b9f538131b44a64bf49708578ecc615747a51edaba4d45e7e51dc08",
+  "hf_lfs_oid": "06507ef35b9f538131b44a64bf49708578ecc615747a51edaba4d45e7e51dc08",
+  "sha_match": true,
+  "base_card": "https://huggingface.co/allenai/DR-Tulu2-4B (Apache 2.0; built on Qwen3.5-4B per card)",
+  "arch": "qwen35 4.21 B params (llama-bench)"
+ },
+ "tools": {
+  "llama.cpp": "release b12916 (build e5cd6e34b) prebuilt llama-b12916-bin-ubuntu-x64.tar.gz from github.com/ggml-org/llama.cpp",
+  "gguf-radar": "0.1.4 (venv path redacted)"
+ },
+ "steps": [
+  {
+   "n": 1,
+   "cmd": "curl -L https://huggingface.co/bartowski/allenai_DR-Tulu2-4B-GGUF/resolve/main/allenai_DR-Tulu2-4B-Q4_K_M.gguf",
+   "started": "06:50:49",
+   "ended": "06:52:31",
+   "exit": 0
+  },
+  {
+   "n": 2,
+   "cmd": "sha256sum allenai_DR-Tulu2-4B-Q4_K_M.gguf",
+   "result": "06507ef3... = HF LFS oid (match)",
+   "exit": 0
+  },
+  {
+   "n": 3,
+   "cmd": "gguf-radar scan --no-token --no-color --json scan.json allenai_DR-Tulu2-4B-Q4_K_M.gguf",
+   "started": "06:53:53",
+   "ended": "06:53:55",
+   "exit": 0,
+   "result": "CLEAN; MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0; GGUF v3, arch=qwen35, size=2.74 GB"
+  },
+  {
+   "n": 4,
+   "cmd": "llama-bench -m <gguf> -t 8 -p 512 -n 128 -r 2",
+   "started": "06:54:14",
+   "ended": "06:54:47",
+   "exit": 0,
+   "result": "pp512 172.02 +/- 10.56 t/s; tg128 12.11 +/- 3.94 t/s (CPU, 8 threads)"
+  },
+  {
+   "n": 5,
+   "cmd": "./llama/llama-b12916/llama-completion -m allenai_DR-Tulu2-4B-Q4_K_M.gguf -t 8 -c 4096 -n 768 --temp 0 --seed 1 --jinja -st -rea off -f prompt.txt --no-display-prompt",
+   "started": "06:54:47",
+   "ended": "06:55:42",
+   "exit": 0,
+   "wall_s": 55.46,
+   "peak_rss_MiB": 5622.3,
+   "result": "prompt eval 304 tok at 184.25 t/s; eval 767 tok at 14.81 t/s; output = visible 'Thinking Process' that quotes the right sentence and extracts 1.34 s (local) and 90.2 s (cached live web) for General Web; hit the 768-token cap before a final answer"
+  },
+  {
+   "n": 6,
+   "cmd": "./llama/llama-b12916/llama-completion -m allenai_DR-Tulu2-4B-Q4_K_M.gguf -t 8 -c 4096 -n 2048 --temp 0 --seed 1 --jinja -st -rea off -f prompt.txt --no-display-prompt",
+   "started": "06:55:58",
+   "ended": "06:59:30",
+   "exit": 0,
+   "wall_s": 211.99,
+   "peak_rss_MiB": 5622.2,
+   "result": "eval 2047 tok at 9.88 t/s avg; same correct extraction early (answer2.out lines 11-21), then repeated self-checking about how to 'quote the numbers'; hit the 2,048-token cap with no final answer"
+  }
+ ],
+ "question": "With search served locally, what was the median time a rollout spent waiting on search and page fetches on General Web, and what was it with cached live web search?",
+ "source_pasted": "model card section 'Speeds, sizes, times' (pasted_source.txt), https://huggingface.co/allenai/DR-Tulu2-4B",
+ "expected_answer": "1.34 seconds (local) vs 90.2 seconds (cached live web search)",
+ "RESULT": {
+  "fits_on_box": true,
+  "peak_rss": "5622 MiB (~5.5 GiB) ru_maxrss of llama-completion, c=4096",
+  "tokens_per_sec_generation": "12.11 (llama-bench tg128); 14.81 (768-token run); 9.88 avg (2,048-token run)",
+  "answer_check": "RIGHT_NUMBERS_IN_REASONING_NO_FINAL_ANSWER: correct values extracted in visible reasoning in both runs; no final answer within 768 or 2,048 tokens",
+  "limits": [
+   "one box, one quant (Q4_K_M), one question, temperature 0, seed 1",
+   "plain llama-completion chat with --jinja and -rea off; NOT Ai2's search/agent harness (github.com/allenai/dr-tulu2), no search tools, source pasted",
+   "-rea off did not stop the visible thinking text",
+   "peak RSS includes mmapped weights and CPU repack buffers"
+  ]
+ },
+ "written_at": "2026-12-02T07:00:47+03:00",
+ "files_sha256": {
+  "download.log": "b9f613965bc4a9cf8baea3dbccad823b67f41eda02bf3bb3e2e1034c73aec68c",
+  "gguf_sha256.txt": "8b0e7f56c372f21c14040575999c2c602299644b38203e18b2ae5239e2be5e1e",
+  "scan.out": "167ffd9c72f2e3c450e565f9e1adc360b8e81929f874caa278e736f4c47a39f0",
+  "scan.json": "83ff8b49809c71c16932e5ce059ea9276e585f0afe6c391abe25a9524e5fd3d9",
+  "model_card_README.md": "f64f616e7b4bdb244287e4ac213ccb0d30bb18e221f7cdbe6fa75486bac3b06a",
+  "pasted_source.txt": "25ff9d7c5afac4643526bc1d2d3ed09222ca1535509cc75855a238a22c651855",
+  "prompt.txt": "fc3ec0f995aa83a6875ad10a391206327835f5a9eb054d3249cd5db89a89861e",
+  "run_test.sh": "309b07ec1380ea53745e8a88dffa5faa27e58ade05ec9d8e95749e7f5bcdb4b0",
+  "run_test.log": "026ba10851ff2c7643da7fc6b03fa0f4167375575822a2628ee7f9a06ad55139",
+  "bench.out": "e25c33c89e9c64d378f73885d0faef8c438ccfa814a8aaf0db94932ce4735426",
+  "bench.err": "22f7387085be562099318bd67c5846cadc243c669570f77bc81c8eaf43902864",
+  "answer.out": "e9318b8e364fbb79bc428a4a05980a899b786dd08b67760d014d8dc1e9816b35",
+  "answer.err": "f699e170926c5278197cd3a21dbe3a0b8226336bb708c50ecd3a9cd08e724159",
+  "answer_run.json": "7028d7b9ffe4d08affb7b45ba5609d35be414457d8410efad58d04729b511e04",
+  "run_test2.sh": "8e2e307cb20b84d9e6f610ac90b155447c558f12c58156e47a5ee5d301c5d756",
+  "run_test2.log": "27efe43628f2158bd7b8aedcc365402af38017898c54099b42c3ea6164dbf6ab",
+  "answer2.out": "dc5c2c811a93ee557b66e6b749cc4b6759dde26102187e7addd4118ca41507c0",
+  "answer2.err": "44e3531c7d31b99347479729c966eab7effe91bc65ba41036f659b081e3c2de9",
+  "answer2_run.json": "99cd8723a35a1804c5f78d02943276b9ac8110b322a6c6160ab7c679310a181a"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "cmd": "./llama/llama-b12916/llama-completion -m allenai_DR-Tulu2-4B-Q4_K_M.gguf -t 8 -c 4096 -n 2048 --temp 0 --seed 1 --jinja -st -rea off -f prompt.txt --no-display-prompt",
+ "exit": 0,
+ "wall_s": 211.99,
+ "peak_rss_MiB": 5622.2
+}

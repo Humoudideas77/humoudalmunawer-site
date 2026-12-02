@@ -1,0 +1,6 @@
+[CLEAN] allenai_DR-Tulu2-4B-Q4_K_M.gguf
+  [CLEAN] allenai_DR-Tulu2-4B-Q4_K_M.gguf
+      Info: GGUF v3, arch=qwen35, size=2.74 GB, alignment=32B
+
+Summary (unauthenticated (public API)): 1 target(s) | MALICIOUS=0 SUSPICIOUS=0 CLEAN=1 ERROR=0
+JSON report written to: scan.json
