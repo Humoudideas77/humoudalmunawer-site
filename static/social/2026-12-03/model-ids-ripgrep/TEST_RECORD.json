@@ -1,0 +1,65 @@
+{
+ "test_id": "PROOF-MODELIDS-2026-12-03",
+ "run_by": "SOCIAL (Humoud Almunawer) [internal desk wording redacted]",
+ "REAL_RUN": true,
+ "simulated": false,
+ "run_window_kuwait": "06:52:14-06:53:51 (attempt1 06:52:14-06:53:03; attempt2 06:53:28-06:53:33; final attempt3 06:53:48-06:53:51)",
+ "box_dir": "[redacted box path]",
+ "box": "persistent Linux box (this workspace); search roots [redacted]",
+ "tool": "ripgrep 14.1.1 (rg), read-only; no file modified",
+ "question": "Where do hard-coded gpt-5 model IDs live on this box, and does any code actually SET one as the model?",
+ "method": [
+  "A: rg -i for gpt-5 family IDs (gpt-5, gpt-5.N, -mini/-nano/-pro/-codex) in code/config types (py, js, ts, sh, yaml, toml)",
+  "B: same pattern across all text files (notes, json, md)",
+  "C: rg for lines that set a model (model= or \"model\": \"<id>\") in code/config files; list distinct values; filter gpt-5 family",
+  "Excluded: .git, node_modules, .env*, *credential*, *secret*, *token*, agent-tools; this folder and today's prep scripts filtered with grep -v (rg -g exclusion did not drop them in attempts 1-2; those attempts kept in attempt1/ and attempt2/)"
+ ],
+ "RESULT": {
+  "A_code_config_mentions": {
+   "matches": 19,
+   "files": 12,
+   "nature": "strings inside research/note scripts (signal titles, findings text) and one vendor plugin's guidance; none is an API call parameter in our own code"
+  },
+  "B_all_text_mentions": 9785,
+  "C_model_setting_lines": {
+   "files": 12,
+   "distinct_values": 29,
+   "gpt5_family": [
+    "openai/gpt-5.4 (1 line, inside a third-party vendor plugin skill overlay under vendor-plugin/overlay.yaml, not our code)"
+   ],
+   "other_values_summary": "mostly Hugging Face model names inside a TTS virtualenv's library code"
+  },
+  "headline": "9,785 text mentions of gpt-5 on the box; 19 in 12 code/config files; exactly 1 line sets a gpt-5-family model, and it is in a vendor plugin, not our code",
+  "limits": [
+   "text files only: rg does not see environment variables, app/workflow-tool settings, hosted dashboards or compiled binaries",
+   "pattern-based: a model ID built from variables would be missed",
+   "one box, one morning"
+  ]
+ },
+ "deprecation_fact": "NOT verified by this test (attributed to @arvidkahl 2128145044444246231; Researchy to verify against OpenAI deprecations page)",
+ "written_at": "2026-12-03T06:54:07+03:00",
+ "files_sha256": {
+  "attempt1/all_text_ids_counts.txt": "59a36175e05733cedacc9bef1fcc5c538e5ea5b1094033171605b739c4d53ad4",
+  "attempt1/code_files_with_ids.txt": "42efc9d4e6a80a93cedc2013d1af0718ac3be510e7a4225369aaa023b3dd3116",
+  "attempt1/code_ids_counts.txt": "37f93d2dab642c0d5f06e3abb4b5bd089d58c6bc64e5d6811d24e6157b5edf7f",
+  "attempt1/gpt5_in_code.txt": "133abad7218a94d11838123c10a2ee7eaecb393946a86e1647cb6a71ccb82221",
+  "attempt1/model_param_files.txt": "d89e3eb5989c67f1c6905c13193a49ba8a23babffef2d2d4318d93676176f900",
+  "attempt1/model_param_gpt5.txt": "1709f5ca57b280d165ce869f444e8de4dd57ecac680ea9f19c331cad711f9c54",
+  "attempt1/model_param_values.txt": "e2dae2b4285b8f1a8336d457372a20639b050449dcfcbce0394ab29865cd0113",
+  "attempt1/run.log": "9a5982b70aee1439cdd7269e64d8afdbb270a6592b792821d0f20d4d56943adf",
+  "attempt2/final_A_files.txt": "463e5f20e437fcb363d50800836a79e44721facc314ffec42e1d889bf7cbb28d",
+  "attempt2/final_C_files.txt": "d89e3eb5989c67f1c6905c13193a49ba8a23babffef2d2d4318d93676176f900",
+  "attempt2/final_C_gpt5_lines.txt": "37c9db685bf2ddb79f170759aaaedf3e28853ce90667ab3a40827e84bd98bf99",
+  "attempt2/final_run.log": "b83afece51a75227a76ee07623aa0a50813d7295b01c3e211817a8810a1af078",
+  "attempt2/final_summary.txt": "9c762ab3c13e1465478cda79cdf331f82347b72321d9f23bc1ef70258b6a5353",
+  "final_A_files.txt": "873aeafb6e0c76518668058a436d27a89449f16d9b8055c4b09c2143a421a753",
+  "final_C_files.txt": "d89e3eb5989c67f1c6905c13193a49ba8a23babffef2d2d4318d93676176f900",
+  "final_C_gpt5_lines.txt": "37c9db685bf2ddb79f170759aaaedf3e28853ce90667ab3a40827e84bd98bf99",
+  "final_run.log": "94d7cc315ec1f88ebe6d0ef9093c33a477bf298169e41af6a032c1117e37af38",
+  "final_summary.txt": "c88a522e9c9844ec4c8b8595cd8aa5383ee0d87ceaa69253ec6e2b24d685baac",
+  "run.log": "9a5982b70aee1439cdd7269e64d8afdbb270a6592b792821d0f20d4d56943adf",
+  "run_final.sh": "b4c249d1b637dec11495887d5146c9b67fa1f8c29bf802c67b6f5397ceb4c579",
+  "run_test.sh": "d9b99a8caa3870ebe332056186c88ac684562f166057e711c9f3d48cb872f7ac",
+  "run_test2.sh": "d1bcb66baa4143c27db695977ad1371f79396c7b6129052473a0586b42786939"
+ }
+}

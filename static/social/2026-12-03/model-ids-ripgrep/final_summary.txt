@@ -1,0 +1,11 @@
+== A. any mention of a gpt-5 model ID in code/config files ==
+matches: 19
+files:   12
+== B. same search in all text files (notes, json, md) ==
+matches: 9785
+== C. code/config lines that SET a model (model= / "model": "...") ==
+files:   12
+distinct model values:
+29
+gpt-5 family among them:
+      1 openai/gpt-5.4

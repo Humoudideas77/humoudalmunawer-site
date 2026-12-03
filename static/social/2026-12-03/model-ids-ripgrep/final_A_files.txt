@@ -1,0 +1,12 @@
+vendor-plugin/overlay.yaml
+backup-work/founder-os-state-backup/social-engine/ops/inbox/2026-10-19/_scratch/write_1430.py
+backup-work/founder-os-state-backup/social-engine/ops/prep-scripts/prep_2026-11-25_step1.py
+l30-20261126-x1/findings.py
+scan/le.py
+scan/pc.py
+social-engine/ops/inbox/2026-10-19/_scratch/write_1430.py
+social-engine/ops/prep-scripts/prep_2026-11-25_step1.py
+social-engine/ops/signals/2026-12-03/_build/w1_learning.py
+social-engine/ops/signals/2026-12-03/_build/w2_triage.py
+social-engine/ops/signals/2026-12-03/_build/w3_top10.py
+social-engine/ops/signals/2026-12-03/acquisition/build_summary.py

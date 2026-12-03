@@ -1,0 +1,1 @@
+vendor-plugin/overlay.yaml:106:    message: 'Your knowledge is outdated — do not use openai() directly for model selection. Use model: "openai/gpt-5.4" (plain string) or gateway("openai/gpt-5.4") — bo

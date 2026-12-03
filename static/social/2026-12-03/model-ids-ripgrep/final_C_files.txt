@@ -1,0 +1,12 @@
+vendor-plugin/overlay.yaml
+backup-work/founder-os-state-backup/social-engine/ops/signals/2026-10-24/acquisition/build_acq.py
+social-engine/ops/signals/2026-10-24/acquisition/build_acq.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/cli/_city_game.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/cli/_cli_utils.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/cli/repos.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/inference/_client.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/inference/_generated/_async_client.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/inference/_mcp/constants.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/inference/_providers/hf_inference.py
+ventram_video/tts-venv/lib/python3.13/site-packages/huggingface_hub/serialization/_torch.py
+ventram_video/tts-venv/lib/python3.13/site-packages/supertonic/pipeline.py
