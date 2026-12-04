@@ -1,0 +1,58 @@
+{
+ "test_id": "PROOF-PQSITE-2026-12-04",
+ "date": "2026-12-04",
+ "REAL_RUN": true,
+ "READ_ONLY": true,
+ "run_by": "SOCIAL (Humoud Almunawer) [internal desk wording redacted]",
+ "host": "user box (always-on Linux; no browser/desktop)",
+ "started_at": "2026-12-04T06:48:14+03:00",
+ "finished_at": "2026-12-04T06:48:16+03:00",
+ "recorded_at": "2026-12-04T06:48:36+03:00",
+ "tools": {
+  "openssl": "OpenSSL 3.5.9 29 Sep 2026",
+  "ssh": "OpenSSH_10.0p2 Debian-7+deb13u4"
+ },
+ "target": "https://humoudalmunawer.com (public site; TLS handshake only)",
+ "commands": [
+  "openssl version",
+  "ssh -V",
+  "ssh -Q kex | grep -E 'mlkem|sntrup'",
+  "echo | openssl s_client -connect humoudalmunawer.com:443 -servername humoudalmunawer.com -groups X25519MLKEM768:X25519",
+  "echo | openssl s_client -connect humoudalmunawer.com:443 -servername humoudalmunawer.com (default groups)",
+  "echo | openssl s_client -connect humoudalmunawer.com:443 -servername humoudalmunawer.com -groups X25519",
+  "echo | openssl s_client ... | openssl x509 -noout -text | grep algorithms/expiry"
+ ],
+ "results": {
+  "tls_key_exchange_offered_pq_first": "X25519MLKEM768 (hybrid post-quantum ML-KEM-768 + X25519)",
+  "tls_key_exchange_default_client": "X25519MLKEM768",
+  "classical_only_client": "connects (TLSv1.3, TLS_AES_128_GCM_SHA256) - server still accepts classical X25519",
+  "protocol": "TLSv1.3",
+  "cipher": "TLS_AES_128_GCM_SHA256",
+  "peer_signature_type": "rsa_pss_rsae_sha256",
+  "certificate": {
+   "issuer": "C=US, O=Let's Encrypt, CN=YR1",
+   "public_key": "rsaEncryption 2048 bit",
+   "signature_algorithm": "sha256WithRSAEncryption",
+   "not_after": "Feb  4 10:32:56 2027 GMT"
+  },
+  "local_ssh_client_kex_pq": "mlkem768x25519-sha256 and sntrup761x25519-sha512 supported by the box's OpenSSH 10.0 client"
+ },
+ "summary": "Read-only openssl s_client against humoudalmunawer.com from the box: TLS 1.3 key exchange negotiated X25519MLKEM768 (hybrid post-quantum) both when offered first and with the default client; the certificate is classical (RSA-2048, sha256WithRSA, Let's Encrypt YR1, expires 4 Feb 2027). So the key exchange (protects recorded traffic) is already PQ hybrid; the certificate/signature (protects against impersonation) is not.",
+ "limits": [
+  "One public site, one handshake from one box; says nothing about other hosts, SSH servers, data at rest, JWT/API signing keys.",
+  "Outbound SSH server kex check not possible from the box (egress closes SSH; see [redacted internal path]).",
+  "Box egress passes through a network proxy; the cert presented is the site's own Let's Encrypt cert (CN=humoudalmunawer.com), so the handshake is end-to-end with the site's TLS terminator (host/CDN), not necessarily the origin server."
+ ],
+ "precheck_ref": {
+  "path": "[redacted internal path]",
+  "sha256": "9b49b2749711b672818e8d534f105a1e61054d6035c68fa54d598103589c37f1",
+  "note": "06:00 pre-check; same results re-run here"
+ },
+ "artifacts": {
+  "run.log": {
+   "path": "[redacted box path]",
+   "sha256": "48f7b8f545b6d62fec5a8d35ded7c4887fd380dc370c73efef39d6459fcc2a9d"
+  }
+ },
+ "no_secrets": "public handshake lines only; no IPs, credentials or server internals"
+}

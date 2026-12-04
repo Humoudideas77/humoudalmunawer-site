@@ -1,0 +1,32 @@
+# PQ site check (read-only), SOCIAL 07:00 prep, started 2026-12-04T06:48:14+03:00
+$ openssl version
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+$ ssh -V
+OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026
+$ ssh -Q kex | grep -E "mlkem|sntrup"
+sntrup761x25519-sha512
+sntrup761x25519-sha512@openssh.com
+mlkem768x25519-sha256
+$ echo | openssl s_client -connect humoudalmunawer.com:443 -servername humoudalmunawer.com -groups X25519MLKEM768:X25519 -brief
+subject=CN=humoudalmunawer.com
+issuer=C=US, O=Let's Encrypt, CN=YR1
+Peer signature type: rsa_pss_rsae_sha256
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+Protocol: TLSv1.3
+Server public key is 2048 bit
+    Protocol  : TLSv1.3
+$ echo | openssl s_client -connect humoudalmunawer.com:443 -servername humoudalmunawer.com (default groups)
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+    Protocol  : TLSv1.3
+$ echo | openssl s_client -connect humoudalmunawer.com:443 -servername humoudalmunawer.com -groups X25519 (classical only)
+New, TLSv1.3, Cipher is TLS_AES_128_GCM_SHA256
+$ certificate: openssl x509 -noout -text | grep algorithms/expiry
+        Signature Algorithm: sha256WithRSAEncryption
+        Issuer: C=US, O=Let's Encrypt, CN=YR1
+            Not After : Feb  4 10:32:56 2027 GMT
+            Public Key Algorithm: rsaEncryption
+                Public-Key: (2048 bit)
+    Signature Algorithm: sha256WithRSAEncryption
+# finished 2026-12-04T06:48:16+03:00
