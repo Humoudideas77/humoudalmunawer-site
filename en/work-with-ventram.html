@@ -22,9 +22,23 @@
 <p>Please don't send passwords, customer data or anything confidential. A plain description is enough.</p>
 <p><a class="button button--gold" href="mailto:humoud@ventramgroup.com?subject=Free%20AI%20workflow%20check&amp;body=Business%20and%20country%3A%0A%0AThe%20workflow%20%28what%20happens%20today%2C%20who%20does%20it%29%3A%0A%0ATools%20you%20use%20now%3A%0A%0ARough%20volume%20%28per%20day%20or%20week%29%3A%0A%0AHow%20you%20found%20this%20page%3A%0A" data-analytics="contact" data-analytics-label="workflow-check-button">Email your workflow →</a></p>
 <h2>What happens next</h2>
-<p>If the note answers your question, that's the end of it. If it helps to talk it through, we can book a 20-minute call. If the workflow is worth building, VentraM can scope it with you separately. The free check comes with no quote and no commitment.</p>
+<p>If the note answers your question, that's the end of it. If it helps to talk it through, we can book a 20-minute call. If the check identifies a useful first step, VentraM can quote a paid workflow review, a small pilot or a software build. The initial check is free.</p>
 <h2>The limit</h2>
 <p>This is a first read based on what you send, not an audit of your systems. I'll say plainly when something isn't worth automating, or when I can't tell from the information given.</p>
-<p>Also see: <a href="/en/posts">Published work</a> · <a href="https://ventramgroup.com/" rel="noopener" data-analytics="outbound_ventram">VentraM</a></p>
+<p>Also see: <a href="https://github.com/Humoudideas77" rel="noopener" data-analytics="outbound_github" data-analytics-label="free-tools">Free tools on GitHub</a> · <a href="/en/posts">Published work</a> · <a href="https://ventramgroup.com/" rel="noopener" data-analytics="outbound_ventram">VentraM</a></p>
 </main><footer class="shell footer"><span>© Humoud Almunawer · Kuwait</span><a href="/ar/work-with-ventram">العربية</a></footer><script src="/static/analytics.js" defer></script>
-<script src="/static/site.js" defer></script></body></html>
+<script src="/static/site.js" defer></script><script>
+(() => {
+  'use strict';
+  const current = new URLSearchParams(location.search);
+  const kept = new URLSearchParams();
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach((key) => {
+    current.getAll(key).forEach((value) => kept.append(key, value));
+  });
+  const query = kept.toString();
+  if (!query) return;
+  document.querySelectorAll('header a.lang[href="/ar/work-with-ventram"], footer a[href="/ar/work-with-ventram"]').forEach((link) => {
+    link.setAttribute('href', link.getAttribute('href') + '?' + query);
+  });
+})();
+</script></body></html>
