@@ -332,7 +332,7 @@
     const left=mobile?-.09*w:.36*w;
     const right=min(w*1.03,p.beacons[0][0]*s+ox-19);
     const lift=(mobile?.044:.079)*h;
-    const start=(w<=560?.62:mobile?.506:.32)*h;
+    const start=(w<=560?(h<=680?.704:.62):mobile?.506:.32)*h;
     const X=u=>left+(right-left)*u;
     const Y=u=>start-lift*(sin(u*2.2)+.29*u);
     const x=X(progress),y=Y(progress);

@@ -526,3 +526,35 @@ html.is-paused .reader *,html.is-paused .reader :before,html.is-paused .reader :
 #projects .ha-line[hidden]+.steps{display:none}
 #projects .ha-line+.steps summary::marker{font-size:.78em}
 [dir=rtl] .calculation #weekly,[dir=rtl] .calculation>p{letter-spacing:normal;line-height:1.65}
+
+.meet-options{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px}
+.meet-options .ha-primary{max-width:100%}
+.coast .networks{row-gap:8px}
+.coast .networks a{font-size:clamp(15px,1.24vw,19px)}
+.reader.reader--work .rd-lead .mail-option{color:#fff;min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+.reader.reader--work .rd-lead .mail-option:hover{color:#ffdda9}
+.reader.reader--work .rd-lead .rd-primary{gap:8px}
+@media(max-width:460px){
+  .coast .networks a[data-analytics=contact]{flex-basis:100%}
+  .meet-options .ha-primary{padding:14px 16px}
+  .meet-options{gap:8px}
+  .reader.reader--work .rd-lead .mail-option{width:100%;justify-content:center}
+}
+
+.reader #meeting{scroll-margin-top:32px}
+.reader .rd-prose .request-panel{padding:clamp(16px,3vw,32px);margin-block:22px 34px;background:linear-gradient(130deg,#122e4d,#051427);border-radius:20px;color:#fff;box-shadow:0 12px 28px #112b491f}
+.request-panel .choices{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:end}
+.request-panel label{display:grid;gap:7px;color:#fff;line-height:1.55;font-size:16px}
+.request-panel .topic{grid-column:1/-1}
+.request-panel select{min-height:48px;padding:8px 10px;width:100%;min-width:0;border:1px solid #9ab1c4;border-radius:10px;font:inherit;font-size:16px;background:#f6f9fb;color:#0a182c}
+.request-panel :is(select,a):focus-visible{outline:3px solid #ffcf8f;outline-offset:3px}
+.reader .rd-prose .request-panel p{margin:14px 0 18px;color:#ffdcac;font-size:16px;line-height:1.6}
+.reader .rd-prose .request-panel a.button{background:#fffaf1;color:#0b192b;margin:0;padding:12px 18px;border-radius:10px}
+.reader .rd-prose .request-panel a.button:hover{color:#08182d;background:#ffdda4}
+.reader .rd-prose .request-panel .request-mail{background:transparent;color:white;border:1px solid #acbfd4}
+.request-panel .choices-actions{display:flex;flex-wrap:wrap;gap:12px}
+.reader .rd-prose .request-panel .note{margin:18px 0 0;color:#c9d8e7;font-size:15px}
+@media(max-width:560px){
+ .request-panel .choices{grid-template-columns:1fr}
+ .request-panel .choices-actions a{width:100%;text-align:center}
+}
