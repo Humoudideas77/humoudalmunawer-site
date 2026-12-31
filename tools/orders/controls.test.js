@@ -74,6 +74,28 @@ test('file change and invalid encoding', async()=>{
   await select(doc.before.value);doc.compare.click();assert.equal(doc.total.textContent,'0');
   await select(Uint8Array.of(0xff));assert.equal(doc.report.hidden,true);assert.equal(doc.after.attrs['aria-invalid'],'true');
 });
+test('a quantity reduction shows the packer hint on screen and in the report',async()=>{
+  const {doc,saved}=load();
+  const changed=doc.rows.children.find(row=>row.className==='changed');
+  assert.equal(changed.children[3].children[1].textContent,'Set 2 aside. Confirm 10 with the packer.');
+  doc.download.click();
+  assert.match(await saved[0].text(),/Set 2 aside\. Confirm 10 with the packer\./);
+  doc.lang.click();
+  const arabic=doc.rows.children.find(row=>row.className==='changed');
+  assert.equal(arabic.children[3].children[1].textContent,'ضع الكمية الزائدة جانبًا (٢) وأكّد الكمية الجديدة (١٠) مع مسؤول التجهيز.');
+  doc.download.click();
+  assert.match(await saved[1].text(),/ضع الكمية الزائدة جانبًا \(٢\) وأكّد الكمية الجديدة \(١٠\) مع مسؤول التجهيز\./);
+  assert.equal(doc.before.value,doc.before.value);
+  assert.match(doc.after.value,/رقم الطلب,رمز الصنف,الكمية/);
+  assert.match(doc.after.value,/٠٠٤٣,CTN-02,٤/);
+});
+test('a quantity increase keeps the existing confirmation hint',()=>{
+  const {doc}=load();
+  doc.before.value='Order,SKU,Qty\n0042,CTN-01,8';
+  doc.after.value='Order,SKU,Qty\n0042,CTN-01,10';
+  doc.compare.click();
+  assert.equal(doc.rows.children[0].children[3].children[1].textContent,'Verify the latest count with the packer.');
+});
 test('every visible text token has a translation and the file uses local scripts only',()=>{
   const {document,doc}=load();
   for(let i=0;i<2;i++){for(const el of document.querySelectorAll('[data-t]')) assert.ok(el.textContent?.length>0);doc.lang.click()}

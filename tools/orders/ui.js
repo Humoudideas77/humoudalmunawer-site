@@ -45,6 +45,22 @@
   let ar = location.hash === '#ar', result = null, filter = 'review', error = null;
   const t = k => copy[k][ar ? 1 : 0];
   const n = v => v == null ? '—' : ar ? String(v).replace(/[0-9]/g, x=>'٠١٢٣٤٥٦٧٨٩'[Number(x)]) : String(v);
+  const helpFor = item => {
+    if (item.status==='changed' && item.before!=null && item.after!=null && item.after<item.before) {
+      const extra = item.before-item.after;
+      return ar
+        ? 'ضع الكمية الزائدة جانبًا ('+n(extra)+') وأكّد الكمية الجديدة ('+n(item.after)+') مع مسؤول التجهيز.'
+        : 'Set '+extra+' aside. Confirm '+item.after+' with the packer.';
+    }
+    return t(item.status+'Help');
+  };
+  const showListStart = () => {
+    for (const side of sides) {
+      const area=$(side);
+      area.scrollTop=0;
+      area.scrollLeft=0;
+    }
+  };
   const demo = () => sides.every(k=>$(k).value.trim() === example[k].trim());
   const visibleRows = () => result.filter(r=>filter==='all'||r.status!=='same');
   function el(tag, text, cls) {
@@ -83,7 +99,7 @@
     for(const item of view){
       const tr=el('tr','',item.status), key=el('td',''), action=el('td','','action');
       key.append(el('bdi',item.order,'id'),el('bdi',item.sku,'sku'));
-      action.append(el('strong',t(item.status)),el('span',t(item.status+'Help')));
+      action.append(el('strong',t(item.status)),el('span',helpFor(item)));
       tr.append(key,el('td',n(item.before),'qty'),el('td',n(item.after),'qty latest'),action);
       list.append(tr);
     }
@@ -121,6 +137,7 @@
     for(const k of sides){cancel(k);$(k).value=useExample?example[k]:'';}
     $('digits').checked=true;
     if(useExample)run();else{invalidate({code:'empty'});$('before').focus();}
+    showListStart();
   }
   for(const side of sides) {
     $(side).addEventListener('input',()=>{cancel(side);invalidate();});
@@ -137,7 +154,7 @@
         if(id===jobs[side])$(side).value=txt;
       } catch(err) {nextError={code:err.code==='size'?'size':'csv',side};}
       finally {
-        if(id===jobs[side]){reading.delete(side);e.target.value='';invalidate(nextError);}
+        if(id===jobs[side]){reading.delete(side);e.target.value='';invalidate(nextError);showListStart();}
       }
     });
   }
@@ -153,7 +170,7 @@
     const view=visibleRows();
     const lines=[t('title')+' · '+t('brand'),$('mode').textContent+' · '+t(filter==='all'?'all':'flagged'),t('note'),''];
     if(!$('mixed').hidden)lines.push(t('mixed'),'');
-    for(const r of view) lines.push(t('identifier')+'   '+r.order+' / '+r.sku,t('before')+' '+n(r.before)+'   '+t('after')+' '+n(r.after),'  '+t(r.status)+' · '+t(r.status+'Help'),'');
+    for(const r of view) lines.push(t('identifier')+'   '+r.order+' / '+r.sku,t('before')+' '+n(r.before)+'   '+t('after')+' '+n(r.after),'  '+t(r.status)+' · '+helpFor(r),'');
     if(!view.length)lines.push(t('none'));
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
@@ -164,5 +181,5 @@
     const next=location.hash==='#ar';
     if(next!==ar){ar=next;translate();}
   });
-  fill(true);translate();
+  fill(true);translate();showListStart();
 })();

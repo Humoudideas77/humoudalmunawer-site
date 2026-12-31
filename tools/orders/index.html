@@ -79,7 +79,7 @@ td{padding:14px 2px;border-top:1px solid #e9edf1;vertical-align:middle}
 .file input{position:absolute;inset:0;margin:0;opacity:0;max-width:100%;width:100%;cursor:pointer}
 .src{margin-top:11px}
 .src .row{margin-bottom:3px;font-size:.92rem}
-textarea{display:block;border:1px solid #c7d1df;border-radius:6px;min-height:104px;width:100%;padding:10px 13px;font:14px/1.46 ui-monospace,Menlo,Consolas,"Courier New",monospace;background:#fafbff;resize:vertical;direction:ltr;white-space:pre;overflow:auto}
+textarea{display:block;border:1px solid #c7d1df;border-radius:6px;min-height:168px;width:100%;padding:12px 13px;font:15px/1.75 ui-monospace,Menlo,Consolas,"Courier New",monospace;background:#fafbff;resize:vertical;direction:ltr;unicode-bidi:plaintext;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;text-align:start}
 textarea[aria-invalid=true]{border:2px solid #a3451b}
 .check{display:flex;align-items:flex-start;gap:8px;margin:16px 0 14px;font-size:.86rem}
 .check input{width:17px;height:17px;accent-color:var(--blue);flex:none;margin:2px 0;cursor:pointer}
@@ -91,7 +91,7 @@ details p{margin:6px 0}
 footer{padding:22px 0 28px;color:var(--gray);font-size:.85rem;line-height:1.55}
 footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
 [hidden]{display:none!important}
-@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.intro{padding:23px 0}.shell{max-width:680px}.source{grid-row:2}.source textarea{font-size:16px}}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.intro{padding:23px 0}.shell{max-width:680px}.source{grid-row:2}.source textarea{font-size:16px;line-height:1.8;min-height:188px}}
 @media(max-width:520px){.shell{width:93%}.brand{font-size:1.06rem;gap:6px}.brand svg{width:32px;height:32px}header .shell{height:62px}.head{padding:15px 14px;gap:7px}.head h2{font-size:1.08rem}.stat{gap:6px;padding-inline-start:10px}.stat span:last-child{font-size:.78rem}#total{font-size:1.9rem}#report{padding:0 12px 14px}#filters{gap:2px;padding:10px 0}.filter{font-size:.81rem;padding:6px 9px}.action{font-size:.84rem;padding-inline-start:7px}.action span{font-size:.77rem}.qty,.id{font-size:.95rem}th:nth-child(1){width:26%}th:nth-child(4){width:42%;padding-inline-start:7px}th,.sku{font-size:.74rem}.intro p{font-size:.95rem}.source{padding:15px}.tools{gap:6px}.tools button{font-size:.81rem;padding:8px 10px}.changed td:first-child{padding-inline-start:5px}}
 @media print{#back,.source,#lang,#filters,.tools,footer{display:none}.layout{display:block}#tablewrap{max-height:none;overflow:visible}.head,header{background:white;color:black}#mode,#total{color:black}tr{break-inside:avoid}.results{overflow:visible}#tablewrap thead{position:static}body{background:white}}
 </style>
@@ -118,8 +118,8 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
 </section>
 <section class="source" aria-labelledby="files">
 <div class="row"><h2 id="files" data-t="files"></h2><button id="sample" class="minor" data-t="sample"></button></div>
-<div class="src"><div class="row"><label for="before"><strong data-t="packing"></strong></label><label class="file"><span data-t="open"></span><input type="file" id="file-before" accept=".tsv,.csv,.txt"></label></div><textarea wrap="off" id="before" spellcheck="false" autocomplete="off" autocorrect="off" rows="5"></textarea></div>
-<div class="src"><div class="row"><label for="after"><strong data-t="latest"></strong></label><label class="file"><span data-t="open"></span><input type="file" id="file-after" accept=".tsv,.csv,.txt"></label></div><textarea wrap="off" id="after" spellcheck="false" autocomplete="off" autocorrect="off" rows="5"></textarea></div>
+<div class="src"><div class="row"><label for="before"><strong data-t="packing"></strong></label><label class="file"><span data-t="open"></span><input type="file" id="file-before" accept=".tsv,.csv,.txt"></label></div><textarea id="before" spellcheck="false" autocomplete="off" autocorrect="off" rows="6"></textarea></div>
+<div class="src"><div class="row"><label for="after"><strong data-t="latest"></strong></label><label class="file"><span data-t="open"></span><input type="file" id="file-after" accept=".tsv,.csv,.txt"></label></div><textarea id="after" spellcheck="false" autocomplete="off" autocorrect="off" rows="6"></textarea></div>
 <label class="check"><input type="checkbox" id="digits" checked><span data-t="digits"></span></label>
 <div class="row"><button class="primary" id="compare" data-t="compare"></button><button class="minor" id="clear" data-t="clear"></button></div>
 <details><summary data-t="format"></summary><p data-t="guide"></p><p data-t="limit"></p><p data-t="privacy"></p></details>
@@ -336,6 +336,22 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
   let ar = location.hash === '#ar', result = null, filter = 'review', error = null;
   const t = k => copy[k][ar ? 1 : 0];
   const n = v => v == null ? '—' : ar ? String(v).replace(/[0-9]/g, x=>'٠١٢٣٤٥٦٧٨٩'[Number(x)]) : String(v);
+  const helpFor = item => {
+    if (item.status==='changed' && item.before!=null && item.after!=null && item.after<item.before) {
+      const extra = item.before-item.after;
+      return ar
+        ? 'ضع الكمية الزائدة جانبًا ('+n(extra)+') وأكّد الكمية الجديدة ('+n(item.after)+') مع مسؤول التجهيز.'
+        : 'Set '+extra+' aside. Confirm '+item.after+' with the packer.';
+    }
+    return t(item.status+'Help');
+  };
+  const showListStart = () => {
+    for (const side of sides) {
+      const area=$(side);
+      area.scrollTop=0;
+      area.scrollLeft=0;
+    }
+  };
   const demo = () => sides.every(k=>$(k).value.trim() === example[k].trim());
   const visibleRows = () => result.filter(r=>filter==='all'||r.status!=='same');
   function el(tag, text, cls) {
@@ -374,7 +390,7 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
     for(const item of view){
       const tr=el('tr','',item.status), key=el('td',''), action=el('td','','action');
       key.append(el('bdi',item.order,'id'),el('bdi',item.sku,'sku'));
-      action.append(el('strong',t(item.status)),el('span',t(item.status+'Help')));
+      action.append(el('strong',t(item.status)),el('span',helpFor(item)));
       tr.append(key,el('td',n(item.before),'qty'),el('td',n(item.after),'qty latest'),action);
       list.append(tr);
     }
@@ -412,6 +428,7 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
     for(const k of sides){cancel(k);$(k).value=useExample?example[k]:'';}
     $('digits').checked=true;
     if(useExample)run();else{invalidate({code:'empty'});$('before').focus();}
+    showListStart();
   }
   for(const side of sides) {
     $(side).addEventListener('input',()=>{cancel(side);invalidate();});
@@ -428,7 +445,7 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
         if(id===jobs[side])$(side).value=txt;
       } catch(err) {nextError={code:err.code==='size'?'size':'csv',side};}
       finally {
-        if(id===jobs[side]){reading.delete(side);e.target.value='';invalidate(nextError);}
+        if(id===jobs[side]){reading.delete(side);e.target.value='';invalidate(nextError);showListStart();}
       }
     });
   }
@@ -444,7 +461,7 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
     const view=visibleRows();
     const lines=[t('title')+' · '+t('brand'),$('mode').textContent+' · '+t(filter==='all'?'all':'flagged'),t('note'),''];
     if(!$('mixed').hidden)lines.push(t('mixed'),'');
-    for(const r of view) lines.push(t('identifier')+'   '+r.order+' / '+r.sku,t('before')+' '+n(r.before)+'   '+t('after')+' '+n(r.after),'  '+t(r.status)+' · '+t(r.status+'Help'),'');
+    for(const r of view) lines.push(t('identifier')+'   '+r.order+' / '+r.sku,t('before')+' '+n(r.before)+'   '+t('after')+' '+n(r.after),'  '+t(r.status)+' · '+helpFor(r),'');
     if(!view.length)lines.push(t('none'));
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
@@ -455,7 +472,7 @@ footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
     const next=location.hash==='#ar';
     if(next!==ar){ar=next;translate();}
   });
-  fill(true);translate();
+  fill(true);translate();showListStart();
 })();
 
 </script>
