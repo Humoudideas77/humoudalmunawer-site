@@ -1,4 +1,4 @@
-// First-party event collector — privacy-light. No PII. Visible in Vercel Runtime Logs.
+// First-party event collector — minimal event fields. Visible in Vercel Runtime Logs.
 // Canonical event names (aligned with static/analytics.js). Legacy aliases accepted once.
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
   const allow = new Set([
     'page_view', 'content_view', 'second_page', 'guide_open', 'build_open', 'ui_click',
     'github_outbound', 'ventram_outbound', 'fann_outbound',
-    'linkedin_outbound', 'x_outbound', 'medium_outbound', 'contact_action',
+    'linkedin_outbound', 'x_outbound', 'medium_outbound', 'instagram_outbound', 'contact_action',
   ]);
 
   let event = String(body.event || '').slice(0, 64);
@@ -40,18 +40,32 @@ module.exports = async function handler(req, res) {
   const utm_term = body.utm_term || nested.utm_term;
   const utm_content = body.utm_content || nested.utm_content;
 
+  // Apply the same limits to older clients before writing to runtime logs.
+  const campaign = value => typeof value === 'string' &&
+    /^[\p{L}\p{N}._+~-]{1,80}$/u.test(value) ? value : undefined;
+  const publicUrl = (value, originOnly = false) => {
+    if (typeof value !== 'string' || !value) return undefined;
+    try {
+      const url = new URL(value, 'https://humoudalmunawer.com');
+      if (!['https:', 'http:'].includes(url.protocol)) return undefined;
+      if (originOnly) return url.origin.slice(0, 200);
+      if (/(^|\.)(wa\.me|whatsapp\.com)$/.test(url.hostname)) return undefined;
+      return (url.origin + url.pathname).slice(0, 300);
+    } catch { return undefined; }
+  };
+
   const row = {
     event,
     ts: new Date().toISOString(),
-    path: String(body.path || '').slice(0, 200),
+    path: String(body.path || '').split(/[?#]/, 1)[0].slice(0, 200),
     lang: String(body.lang || '').slice(0, 16),
-    utm_source: utm_source ? String(utm_source).slice(0, 80) : undefined,
-    utm_medium: utm_medium ? String(utm_medium).slice(0, 80) : undefined,
-    utm_campaign: utm_campaign ? String(utm_campaign).slice(0, 80) : undefined,
-    utm_term: utm_term ? String(utm_term).slice(0, 80) : undefined,
-    utm_content: utm_content ? String(utm_content).slice(0, 80) : undefined,
-    referrer: body.referrer ? String(body.referrer).slice(0, 200) : undefined,
-    href: body.href ? String(body.href).slice(0, 300) : undefined,
+    utm_source: campaign(utm_source),
+    utm_medium: campaign(utm_medium),
+    utm_campaign: campaign(utm_campaign),
+    utm_term: campaign(utm_term),
+    utm_content: campaign(utm_content),
+    referrer: publicUrl(body.referrer, true),
+    href: event === 'contact_action' ? undefined : publicUrl(body.href),
     label: body.label ? String(body.label).slice(0, 80) : undefined,
     object_type: body.object_type ? String(body.object_type).slice(0, 40) : undefined,
     qa: body.qa === true || body.qa === 'true' || undefined,

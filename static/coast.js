@@ -54,7 +54,7 @@
           } else animate(node,rise);
         }
       },{threshold:.04,rootMargin:'0px 0px -3%'});
-      all('.cartons,.stage-copy,.group-head,.ha-line,.bio>*,.reach h2,.reach p').forEach(el=>incoming.observe(el));
+      all('.gauge,.calculation h2,.cartons,.stage-copy,.group-head,.ha-line,.bio>*,.reach h2,.reach p').forEach(el=>incoming.observe(el));
     }
   }
   // Avoid a hot animation loop in hidden tabs, daylight, or away from the hero.
