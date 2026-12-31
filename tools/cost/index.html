@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Cost per Accepted AI Result · Humoud Almunawer</title>
+<meta name="description" content="Compare two workflows on the same batch. See how retries, review time and rejected outputs change the price of each usable result.">
+<link rel="canonical" href="https://humoudalmunawer.com/tools/cost">
+<meta property="og:title" content="Cost per Accepted AI Result · Humoud Almunawer">
+<meta property="og:description" content="Compare two workflows on the same batch. See how retries, review time and rejected outputs change the price of each usable result.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://humoudalmunawer.com/tools/cost">
+<style>
+:root{--ink:#101114;--muted:#555a66;--paper:#fafafa;--line:#d9dfe5;--card:#fff;--blue:#1745ed;--light:#edf1ff;--bright:#b4c6ff;--green:#00826e;--problem:#9b3226;--font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color-scheme:light}
+:lang(ar){--font:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--font);font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure,dl,dd{margin:0}
+a{text-underline-offset:.22em;color:var(--blue);text-decoration-thickness:1px}
+button,select,input{font:inherit;min-width:0;color:inherit;background:white;border:1px solid #c7d1df;border-radius:8px}
+button,select,summary{cursor:pointer}
+button,select{min-height:42px;font-weight:600;font-size:.92rem}
+button{padding:9px 15px;transition:background-color .15s ease}
+button:hover{background:#eff2ff}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #6293ff;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,92%);margin:auto}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+header .flex{min-height:72px}
+.brand{display:flex;gap:10px;align-items:center;color:var(--ink);font-size:1.08rem;font-weight:740;text-decoration:none;letter-spacing:-.025em}
+.brand svg{width:34px;height:34px;flex:none}
+#language{font-size:.98rem;min-width:84px}
+#back{display:inline-flex;align-items:center;gap:.6em;font-size:.9rem;font-weight:600}
+#back svg{width:16px;height:16px}
+[dir=rtl] #back svg{transform:rotate(180deg)}
+.intro{padding:26px 0 28px}
+h1{font-weight:710;font-size:clamp(2rem,4.6vw,3.65rem);letter-spacing:-.053em;line-height:1.1;margin:16px 0 12px}
+:lang(ar) h1{line-height:1.32}
+.intro p{font-size:clamp(1rem,2vw,1.12rem);max-width:72ch;color:var(--muted)}
+.columns{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:22px;align-items:start}
+.panel{min-width:0;padding:clamp(18px,2.25vw,28px);background:white;border:1px solid var(--line);border-radius:16px}
+h2{line-height:1.25;font-size:1.32rem;font-weight:680;letter-spacing:-.03em}
+:lang(ar) .brand,:lang(ar) h1,:lang(ar) h2,:lang(ar) .lead,:lang(ar) .key{letter-spacing:0}
+.subtle{font-size:.855rem;line-height:1.55;color:var(--muted)}
+.small{font-size:.88rem;line-height:1.45}
+.secondary{border:0;background:transparent;color:var(--blue);font-size:.86rem;min-height:36px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+.shared{margin:19px 0 8px;display:grid;gap:12px;grid-template-columns:1fr 1fr;align-items:end}
+.shared.three{grid-template-columns:1fr 1fr .75fr}
+label,.label{display:block;font-size:.925rem;font-weight:550;line-height:1.4}
+.shared label{font-size:.875rem}
+.shared input,.shared select{margin-top:6px}
+select,input{display:block;width:100%;height:44px;padding:8px 11px;font-weight:550;font-size:1rem;font-family:inherit}
+input{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+[dir=rtl] input{text-align:left}
+input:focus{background:#f8faff;border-color:var(--blue)}
+input[aria-invalid=true]{border-color:var(--problem);background:#fff1ea}
+.labelrow,.inputrow,.details{display:grid;grid-template-columns:1.25fr minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.labelrow{margin:22px 0 4px;padding:12px 0;border-block:1px solid var(--line);color:var(--muted);font-size:.855rem;font-weight:580}
+.name{display:flex;align-items:center;justify-content:flex-end;gap:7px;color:var(--ink);overflow-wrap:anywhere}
+.mark{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none;display:inline-block}
+.name.b .mark,.bar.b i{background:var(--green)}
+.inputrow{padding:6px 0}
+.inputrow .label{overflow-wrap:anywhere}
+.hint{margin-top:13px;padding-top:15px;border-top:1px solid var(--line)}
+.help{margin:13px 0 0}
+summary{font-weight:600;color:var(--blue);font-size:.91rem;padding:7px 0}
+.help p{padding-top:8px}
+#answers{padding:0;overflow:hidden}
+.verdict{background:var(--ink);color:white;padding:clamp(20px,2.4vw,28px)}
+.key{display:flex;align-items:center;gap:9px;font-size:.82rem;font-weight:650;color:#c7d6ff}
+.key span:before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:8px;border-radius:2px;background:#97aefe}
+.lead{font-size:clamp(1.68rem,3.05vw,2.4rem);font-weight:680;letter-spacing:-.045em;line-height:1.22;margin:11px 0 9px;overflow-wrap:anywhere}
+:lang(ar) .lead{line-height:1.4}
+#gap{color:#d1dcf1;font-size:.98rem;line-height:1.5}
+.bars{border-bottom:1px solid var(--line);padding:20px clamp(18px,2.25vw,28px) 22px}
+.bar + .bar{margin-top:16px}
+.bar bdi{font-size:1.06rem;font-weight:680;overflow-wrap:anywhere}
+.track{background:#ecf0f4;border-radius:3px;height:11px;overflow:hidden;margin-top:8px}
+.track i{display:block;height:100%;background:var(--blue);transition:width .24s ease;border-radius:3px}
+.detailbox{padding:10px clamp(18px,2.25vw,28px) 21px}
+.details{font-size:.875rem;padding:10px 0;border-bottom:1px solid #e9edf1;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr)}
+.details dt{color:var(--muted);font-weight:500}
+.details dd{font-weight:600;text-align:end;overflow-wrap:anywhere}
+.details dd bdi{unicode-bidi:isolate}
+.details.header{font-size:.8rem;font-weight:650;border-bottom-color:#cad4dd}
+.details.header .name{color:var(--muted)}
+.detailbox .flex{margin-top:20px}
+#save{background:var(--blue);color:white;border-color:var(--blue);flex:1}
+#save:hover{background:#0d37ce}
+#issue{padding:20px;color:var(--problem);overflow-wrap:anywhere}
+footer{margin-top:32px;border-top:1px solid var(--line);padding:24px 0 30px}
+footer a{font-weight:600;font-size:.9rem}
+#mobile{display:none}
+.disclaimer{padding-top:14px}
+@media(max-width:900px){
+ .columns{display:flex;flex-direction:column;gap:16px}
+ .panel{width:100%}
+ .wrap{max-width:660px}
+ #mobile{display:flex;justify-content:center;align-items:center;background:var(--blue);color:white;border-radius:8px;min-height:44px;text-decoration:none;font-size:.98rem;font-weight:630;margin-top:14px;padding:10px}
+ .details,.inputrow,.labelrow{grid-template-columns:1.33fr 1fr 1fr}
+ #answers{scroll-margin-top:15px}
+}
+@media(max-width:520px){
+ .wrap{width:min(93%,480px)}
+ header .flex{min-height:64px}
+ .brand{font-size:1rem;gap:7px}
+ #language{min-width:65px;min-height:38px;padding:6px 10px}
+ .intro{padding:18px 0 22px}
+ .intro p{font-size:.966rem}
+ h1{margin-top:12px}
+ .panel{padding:16px 13px}
+ .shared{gap:8px;margin-top:12px}
+ .shared.three{grid-template-columns:1fr 1fr}
+ .shared.three label:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .shared.three select{width:calc(50% - 4px);margin:0}
+ .labelrow,.inputrow,.details{gap:7px;grid-template-columns:1.2fr minmax(0,1fr) minmax(0,1fr)}
+ .labelrow{margin-top:14px}
+ .name{font-size:.81rem;gap:4px}
+ .inputrow{padding:5px 0}
+ .label,.shared label{font-size:.85rem}
+ .details{font-size:.82rem}
+ .bar .name{font-size:.92rem}
+ .detailbox{padding:9px 14px 18px}
+ .bars{padding:18px 14px}
+ .verdict{padding:20px 16px}
+ .mark{width:7px;height:7px}
+ input{padding:8px 7px}
+ h2{font-size:1.12rem}
+ .flex{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ button,a,footer,#mobile,summary,.secondary,.disclaimer{display:none!important}
+ body{background:white}
+ .columns{display:block}
+ .panel,#answers{page-break-inside:avoid;overflow:visible;padding:12px}
+ .shared,.labelrow{margin-top:5px}
+ .intro{padding:8px 0}
+ h1{font-size:1.65rem}
+ .verdict,.lead,.key,#gap{background:white;color:var(--ink);padding:6px;font-size:1rem}
+ .track{print-color-adjust:exact}
+ .labelrow,.inputrow,.details{padding-block:4px}
+ .inputrow input,select,.shared input{border:none;height:24px;padding:0}
+}
+
+</style>
+</head>
+<body>
+<header><div class="wrap flex">
+<a id="home" class="brand" href="https://humoudalmunawer.com/en/">
+<svg viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect width="40" height="40" rx="10" fill="#101114"/><path d="M20 4 36 20 20 36 4 20z" stroke="#b4c6ff" stroke-width="1.7"/><path d="M13 12V28M27 12V28M13 20H27" stroke="white" stroke-width="2.8"/></svg>
+<span id="author">Humoud Almunawer</span></a>
+<button id="language" lang="ar" type="button">العربية</button>
+</div></header>
+<main class="wrap">
+<section class="intro">
+<a id="back" href="https://humoudalmunawer.com/en/tools"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2L8 2M2 8L8 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="backLabel">All tools</span></a>
+<h1 id="title">Cost per Accepted AI Result</h1>
+<p id="intro">Compare two workflows on the same batch. See how retries, review time and rejected outputs change the price of each usable result.</p>
+</section>
+<noscript>Enable JavaScript for the comparison. فعّل جافاسكربت لإجراء المقارنة.</noscript>
+<div class="columns">
+<section class="panel" aria-labelledby="inputs">
+<div class="flex"><h2 id="inputs"></h2><button type="button" class="secondary" id="reset"></button></div>
+<div class="shared" id="shared"></div>
+<p class="subtle" id="units"></p>
+<div class="labelrow" id="labels"></div>
+<div id="fields"></div>
+<p id="guide" class="subtle hint"></p>
+<p class="subtle" id="limits"></p>
+<details class="help"><summary id="how"></summary><div id="method" class="subtle"></div></details>
+<a id="mobile" href="#answers"></a>
+</section>
+<section class="panel" id="answers" tabindex="-1" aria-labelledby="heading">
+<div class="verdict" aria-live="polite" aria-atomic="true">
+<h2 class="key"><span id="heading"></span></h2>
+<p id="lead" class="lead"></p>
+<p id="gap"></p>
+</div>
+<p id="issue" role="alert" hidden></p>
+<div id="result">
+<figure id="bars" class="bars" aria-labelledby="heading"></figure>
+<div class="detailbox">
+<div class="details header" id="headings"></div>
+<dl id="details"></dl>
+<p class="disclaimer subtle" id="disclaimer"></p>
+<div class="flex"><button id="save" type="button"></button><button id="print" type="button"></button></div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer><div class="wrap flex"><span class="subtle" id="privacy"></span><a id="workflow" href="https://humoudalmunawer.com/en/work-with-ventram"></a></div></footer>
+<script id="calculation">
+const config = {
+  kind:'cost',
+  title:['Cost per Accepted AI Result','تكلفة كل نتيجة مقبولة من الذكاء الاصطناعي'],
+  intro:['Compare two workflows on the same batch. See how retries, review time and rejected outputs change the price of each usable result.','قارن طريقتين للعمل على الدفعة نفسها. احسب أثر إعادة المحاولات ووقت المراجعة والنتائج المرفوضة في تكلفة كل نتيجة صالحة للاستخدام.'],
+  inputs:['Test batch','دفعة الاختبار'],
+  names:[['Workflow A','الطريقة A'],['Workflow B','الطريقة B']],
+  common:[
+    {name:'count',type:'positive',sample:'100',label:['Tasks per workflow','المهام لكل طريقة']},
+    {name:'rate',type:'decimal',sample:'12',label:['Review cost per hour','تكلفة ساعة المراجعة']}
+  ],
+  rows:[
+    {name:'accepted',type:'count',sample:['80','95'],label:['Accepted results','النتائج المقبولة']},
+    {name:'initial',type:'decimal',sample:['6','10'],label:['First runs','المحاولات الأولى']},
+    {name:'retry',type:'decimal',sample:['2','1'],label:['Retry charges','كلفة الإعادة']},
+    {name:'minutes',type:'decimal',sample:['60','30'],label:['Review minutes','دقائق المراجعة']},
+    {name:'other',type:'decimal',sample:['0','0'],label:['Other costs','تكاليف أخرى']}
+  ],
+  guide:['Enter costs and minutes for the entire batch, including failed attempts. Count at most one accepted result per task.','أدخل التكلفة والدقائق للدفعة كاملة، بما فيها المحاولات الفاشلة. احسب نتيجة مقبولة واحدة كحد أقصى لكل مهمة.'],
+  help:[
+    ['Add first-run charges, retry charges, review time in hours multiplied by the hourly rate, and other batch costs. Divide by the number of results you actually accept.','اجمع تكلفة المحاولات الأولى والإعادات وتكلفة ساعات المراجعة وأي تكاليف أخرى للدفعة. اقسم المجموع على عدد النتائج المقبولة فعلياً.'],
+    ['Use the same tasks and acceptance criteria. Keep retry charges separate from first runs and include all reviewer time, including checks on rejected work.','استخدم المهام نفسها ومعايير القبول نفسها. افصل تكاليف الإعادة عن التشغيل الأول واحتسب كل وقت المراجعة، بما فيه مراجعة النتائج المرفوضة.'],
+    ['With no accepted results there is no cost per accepted result. The batch total still shows what you spent.','عند غياب النتائج المقبولة لا يمكن حساب تكلفة النتيجة المقبولة. يظل إجمالي الدفعة ظاهراً ليوضّح الإنفاق.']
+  ],
+  key:['Cost per accepted result','تكلفة النتيجة المقبولة'],
+  outcome:[['Workflow A costs less','الطريقة A أقل تكلفة'],['Workflow B costs less','الطريقة B أقل تكلفة']],
+  equal:['Same cost per accepted result','تكلفة النتيجة المقبولة متساوية'],
+  tie:['Compare acceptance rates and how long the work took.','قارن معدل القبول ووقت الإنجاز.'],
+  save:['Difference per accepted result','الفرق لكل نتيجة مقبولة'],
+  back:['Compare accepted results','مقارنة النتائج المقبولة'],
+  detailLabels:[
+    ['Acceptance rate','معدل القبول'],['Unaccepted tasks','مهام بلا نتيجة مقبولة'],['Model charges','تكاليف النموذج'],
+    ['Review cost','تكلفة المراجعة'],['Batch total','إجمالي الدفعة'],['Per task started','لكل مهمة بدأت']
+  ],
+  disclaimer:['Compare output quality and the cost of unresolved tasks separately. A low unit cost can hide a low acceptance rate.','قارن جودة المخرجات وتكلفة المهام غير المنجزة بشكل منفصل. قد تُخفي التكلفة المنخفضة للنتيجة تراجع معدل القبول.']
+};
+
+// Decimal fields use millionths. Keep arithmetic in integers until display.
+const SCALE = 1000000n;
+const clean = text => String(text).trim().replace(/[٠-٩۰-۹]/gu,c=>String(c.charCodeAt(0)%16)).replace(/٫/gu,'.');
+function read(field, raw) {
+  const input = clean(raw);
+  const integer = field.type !== 'decimal';
+  const valid = integer ? /^[0-9]{1,9}$/.test(input) : /^(?:[0-9]{1,9}(?:[.][0-9]{1,6})?|[.][0-9]{1,6})$/.test(input);
+  if(!valid) throw new RangeError(field.type);
+  if(integer){
+    const value=BigInt(input);
+    if(field.type==='positive' && value===0n) throw new RangeError(field.type);
+    return value;
+  }
+  const [whole,fraction='']=input.split('.');
+  return BigInt(whole||'0')*SCALE+BigInt(fraction.padEnd(6,'0'));
+}
+// Cost is a nonnegative rational in millionths. Zero denominator is undefined.
+function amount(n,d=1n) { return d>0n ? {n,d} : null; }
+function cmp(a,b){
+  if(!a||!b)return null;
+  const v=a.n*b.d-b.n*a.d;
+  return v<0n?-1:v>0n?1:0;
+}
+function difference(a,b) {
+  if(!a||!b)return null;
+  const v=a.n*b.d-b.n*a.d;
+  return amount(v<0n?-v:v,a.d*b.d);
+}
+function displayAmount(v, minimum=3) {
+  if(!v)return '—';
+  const nearest=(v.n+v.d/2n)/v.d;
+  if(nearest===0n && v.n>0n)return '<0.000001';
+  const whole = String(nearest/SCALE).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  const frac=String(nearest%SCALE).padStart(6,'0').replace(/0+$/,'').padEnd(minimum,'0');
+  return whole+'.'+frac;
+}
+function relative(a,b) {
+  if(!a||!b||b.n===0n)return 0;
+  return Number((a.n*b.d*10000n)/(b.n*a.d))/100;
+}
+function percentage(parts,total) {
+  const p = (parts*1000n + total/2n)/total;
+  return String(p/10n)+'.'+String(p%10n)+'%';
+}
+function calculate(values) {
+  const parsed={},errors={};
+  for(const f of [...config.common,...config.rows]){
+    for(const variant of config.common.includes(f)?['']:['A','B']){
+      const name=f.name+variant;
+      try {parsed[name]=read(f,values[name]);} catch(err) {errors[name]=err.message;}
+    }
+  }
+  if(config.kind==='cost' && parsed.count!==undefined){
+    for(const variant of ['A','B']){
+      const key='accepted'+variant;
+      if(parsed[key]!==undefined && parsed[key]>parsed.count) errors[key]='excess';
+    }
+  }
+  if(Object.keys(errors).length)return {errors};
+  const records=['A','B'].map(variant=>{
+    const value=key=>parsed[key+variant];
+    const accepted=value('accepted');
+    const model=value('initial')+value('retry');
+    const staff=value('minutes')*parsed.rate;
+    const scaledTotal=(model+value('other'))*60n*SCALE+staff;
+    return {metric:amount(scaledTotal,60n*SCALE*accepted), details:[
+      percentage(accepted,parsed.count),parsed.count-accepted,amount(model),
+      amount(staff,60n*SCALE),amount(scaledTotal,60n*SCALE),
+      amount(scaledTotal,60n*SCALE*parsed.count)
+    ]};
+  });
+  const [a,b]=records.map(x=>x.metric);
+  return {errors,records,winner:cmp(a,b),gap:difference(a,b)};
+}
+function example(){
+  const raw={};
+  for(const f of config.common)raw[f.name]=f.sample;
+  for(const f of config.rows)for(const [index,id] of ['A','B'].entries())raw[f.name+id]=f.sample[index];
+  return raw;
+}
+
+</script>
+<script>
+(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id), variants=['A','B'];
+  const origin='https://humoudalmunawer.com/';
+  let ar=location.hash==='#ar', raw=example(), currency='KWD';
+  const tr=(en,arabic)=>ar?arabic:en;
+  const label=pair=>tr(...pair);
+  const number=value=>ar?String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\./g,'٫').replace(/,/g,'٬'):String(value);
+  const count=value=>number(String(value).replace(/\B(?=(\d{3})+(?!\d))/g,','));
+  const price=value=>number(displayAmount(value,['KWD','BHD','OMR'].includes(currency)?3:2));
+  const show=value=>typeof value==='bigint'?count(value):typeof value==='string'?number(value):price(value);
+  const money=value=>value?currency+' '+price(value):'—';
+  const isolate=value=>'\u2066'+value+'\u2069';
+  const put=(id,text)=>{$(id).textContent=text;};
+  const newEl=(tag,text='',style='')=>{
+    const el=document.createElement(tag);
+    if(text!=='') el.textContent=text;
+    if(style) el.className=style;
+    return el;
+  };
+  const figure=text=>{const node=newEl('bdi',text);node.dir='ltr';return node;};
+  const caption=i=>{
+    const el=newEl('span','','name '+(i?'b':'a'));
+    el.append(newEl('i','','mark'),newEl('span',label(config.names[i])));
+    return el;
+  };
+  const controlLabels=new Map();
+  const field=(def,id,accessible)=>{
+    const input=newEl('input');
+    input.type='text';input.id=id;input.dir='ltr';
+    input.spellcheck=false;input.autocomplete='off';
+    input.inputMode=def.type==='decimal'?'decimal':'numeric';
+    input.setAttribute('aria-label',accessible);
+    input.setAttribute('aria-describedby','limits');
+    input.value=raw[id];
+    controlLabels.set(id,accessible);
+    input.addEventListener('input',()=>{raw[id]=input.value;update();});
+    return input;
+  };
+  function paint(){
+    controlLabels.clear();
+    document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':'en';
+    const root=origin+(ar?'ar/':'en/');
+    $('home').href=root;$('back').href=root+'tools';$('workflow').href=root+'work-with-ventram';
+    put('author',tr('Humoud Almunawer','حمود المناور'));
+    document.title=label(config.title)+' · '+$('author').textContent;
+    put('language',tr('العربية','English'));$('language').lang=ar?'en':'ar';
+    put('backLabel',tr('All tools','كل الأدوات'));put('title',label(config.title));put('intro',label(config.intro));
+    put('inputs',label(config.inputs));put('reset',tr('Reset example','استعادة المثال'));
+    put('units',tr('Use one currency throughout. Changing the label does not convert amounts.','استخدم عملة واحدة. تغيير رمز العملة لا يحوّل المبالغ.'));
+    put('guide',label(config.guide));put('limits',tr('Use up to 9 whole digits and 6 decimal places. Omit thousands separators.','اكتب حتى ٩ أرقام صحيحة و٦ منازل عشرية من دون فواصل الآلاف.'));
+    put('how',tr('How the calculation works','طريقة الحساب'));
+    $('method').replaceChildren(...config.help.map(txt=>newEl('p',label(txt))));
+    put('heading',label(config.key));put('mobile',label(config.back));
+    put('disclaimer',label(config.disclaimer));
+    put('save',tr('Save summary (.txt)','حفظ التقرير النصي'));put('print',tr('Print','طباعة'));
+    put('privacy',tr('Calculated on this device. Your figures stay in this tab.','تُجرى الحسابات على جهازك وتبقى الأرقام في هذه الصفحة.'));
+    put('workflow',tr('Request a free workflow check ↗','اطلب تقييماً مجانياً لسير العمل ↗'));
+    const shared=$('shared');shared.replaceChildren();
+    if(config.common.length===2)shared.className='shared three';
+    for(const def of config.common){
+      const wrapping=newEl('label',label(def.label));
+      wrapping.append(field(def,def.name,label(def.label)));shared.append(wrapping);
+    }
+    const curr=newEl('label',tr('Currency','العملة')),picker=newEl('select');
+    picker.dir='ltr';picker.id='currency';
+    for(const code of ['KWD','AED','SAR','QAR','BHD','OMR','USD','EUR','GBP','INR','CAD','AUD','EGP']){
+      const el=newEl('option',code);el.value=code;picker.append(el);
+    }
+    picker.value=currency;picker.addEventListener('change',()=>{currency=picker.value;update();});
+    curr.append(picker);shared.append(curr);
+    $('labels').replaceChildren(newEl('span',tr('Batch inputs','بيانات الدفعة')),caption(0),caption(1));
+    if(config.kind==='quotes')$('labels').firstChild.textContent=tr('Quote details','تفاصيل العرض');
+    const fields=$('fields');fields.replaceChildren();
+    for(const def of config.rows){
+      const group=newEl('div','','inputrow');
+      group.append(newEl('span',label(def.label),'label'));
+      for(const [i,v] of variants.entries()) group.append(field(def,def.name+v,label(config.names[i])+' · '+label(def.label)));
+      fields.append(group);
+    }
+    $('headings').replaceChildren(newEl('span',''),caption(0),caption(1));
+    update();
+  }
+  function validation(key){
+    return {
+      positive:tr('Enter a whole number of 1 or more.','أدخل عدداً صحيحاً لا يقل عن ١.'),
+      count:tr('Enter a whole number of 0 or more.','أدخل عدداً صحيحاً من صفر فما فوق.'),
+      decimal:tr('Enter zero or a positive amount with up to six decimal places.','أدخل صفراً أو قيمة موجبة بحد أقصى ست منازل عشرية.'),
+      excess:tr('Accepted results cannot exceed the tasks in the batch.','لا يمكن أن يتجاوز عدد النتائج المقبولة عدد المهام في الدفعة.')
+    }[key];
+  }
+  function update(){
+    const state=calculate(raw),issues=Object.entries(state.errors);
+    $('result').hidden=issues.length>0;$('issue').hidden=!issues.length;
+    for(const id of controlLabels.keys()){
+      $(id).setAttribute('aria-invalid',String(Boolean(state.errors[id])));
+      $(id).setAttribute('aria-describedby',state.errors[id]?'issue limits':'limits');
+    }
+    $('bars').replaceChildren();$('details').replaceChildren();
+    if(issues.length){
+      put('lead',tr('Check your inputs','راجع القيم المدخلة'));
+      put('gap',tr('The comparison will update after you correct the highlighted fields.','ستظهر المقارنة بعد تصحيح الحقول المحدّدة.'));
+      $('issue').replaceChildren(...issues.map(([id,key])=>newEl('p',controlLabels.get(id)+' — '+validation(key))));
+      return;
+    }
+    $('headings').firstChild.textContent=tr('Details · ','التفاصيل · ')+currency;
+    const {winner,records,gap}=state;
+    if(winner===null){
+      put('lead',tr('No comparable unit cost','لا يمكن مقارنة تكلفة النتيجة'));
+      put('gap',tr('A workflow with zero accepted results has no defined cost per accepted result.','عندما لا تُقبل أي نتيجة من إحدى الطريقتين، لا يمكن حساب تكلفة النتيجة المقبولة لها.'));
+    }else if(winner===0){
+      put('lead',label(config.equal));put('gap',label(config.tie));
+    }else{
+      put('lead',label(config.outcome[winner<0?0:1]));
+      put('gap',label(config.save)+'  '+isolate(money(gap)));
+    }
+    const greatest=records.map(r=>r.metric).filter(Boolean).reduce((max,v)=>cmp(v,max)>0?v:max,amount(0n));
+    records.forEach(({metric},i)=>{
+      const bar=newEl('div','','bar '+(i?'b':'a')),top=newEl('div','','flex');
+      top.append(caption(i),metric?figure(money(metric)):newEl('span',tr('No accepted results','لا توجد نتائج مقبولة'),'small'));
+      const track=newEl('div','','track'),line=newEl('i');
+      track.setAttribute('aria-hidden','true');
+      line.style.width=relative(metric,greatest)+'%';
+      track.append(line);bar.append(top,track);$('bars').append(bar);
+    });
+    config.detailLabels.forEach((detail,j)=>{
+      const group=newEl('div','','details');
+      group.append(newEl('dt',label(detail)));
+      for(const rec of records){
+        const dd=newEl('dd');dd.append(figure(show(rec.details[j])));group.append(dd);
+      }
+      $('details').append(group);
+    });
+  }
+  function report(){
+    const {records}=calculate(raw);
+    if(!records)return;
+    const lines=[document.title,'',label(config.key),'', $('lead').textContent, $('gap').textContent,'',tr('Currency','العملة')+'  '+currency];
+    for(const def of config.common) lines.push(label(def.label)+'  '+isolate(number(clean(raw[def.name]))));
+    for(const [i,v] of variants.entries()){
+      lines.push('',label(config.names[i]));
+      for(const def of config.rows) lines.push(label(def.label)+'  '+isolate(number(clean(raw[def.name+v]))));
+      lines.push('',label(config.key)+'  '+isolate(money(records[i].metric)));
+      config.detailLabels.forEach((def,j)=>lines.push(label(def)+'  '+isolate(show(records[i].details[j]))));
+    }
+    lines.push('',label(config.disclaimer),...config.help.map(label));
+    const link=newEl('a');
+    link.href=URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+    link.download=config.kind+'-'+(ar?'ar':'en')+'.txt';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+  }
+  $('save').addEventListener('click',report);
+  $('print').addEventListener('click',()=>window.print());
+  $('reset').addEventListener('click',()=>{
+    if((JSON.stringify(raw)===JSON.stringify(example())&&currency==='KWD')||
+      confirm(tr('Restore the example and replace your figures?','هل تريد استبدال قيمك بالمثال؟'))){
+      raw=example();currency='KWD';paint();
+    }
+  });
+  $('language').addEventListener('click',()=>{ar=!ar;paint();location.hash=ar?'ar':'en';});
+  $('mobile').addEventListener('click',e=>{
+    e.preventDefault();$('answers').focus({preventScroll:true});$('answers').scrollIntoView({block:'start'});
+  });
+  window.addEventListener('hashchange',()=>{
+    const next=location.hash==='#ar';
+    if(next!==ar){ar=next;paint();}
+  });
+  paint();
+})();
+
+</script>
+</body>
+</html>
