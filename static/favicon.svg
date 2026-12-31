@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Humoud Almunawer">
-  <rect width="64" height="64" rx="14" fill="#071a33"/>
-  <path d="M32 8 56 32 32 56 8 32Z" fill="none" stroke="#c8a65d" stroke-width="3"/>
-  <path d="M20 20v24m24-24v24M20 32h24" fill="none" stroke="#f8f5ee" stroke-linecap="round" stroke-width="5"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="40" viewBox="0 0 48 40" fill="#1745ed" aria-hidden="true"><path d="M0 0h12v14h24V0h12v40H22V29h14v-4H12v15H0z"/></svg>
