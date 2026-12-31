@@ -50,11 +50,30 @@
       for (const tab of tabs) tab.setAttribute('aria-pressed', String(filter === tab.dataset.rdFilter));
     };
 
+    // Name each repeated action after its own article or post.
+    const compact = text => text.replace(/\s+/g, ' ').trim();
+    const describe = (action, context) => {
+      const label = compact(action.textContent);
+      if (label && context) action.setAttribute('aria-label', label + ' — ' + context);
+    };
+    for (const group of groups) {
+      for (const {node, kind} of group.items) {
+        if (kind !== 'writing') continue;
+        const link = get('a', node), heading = get('h2', node);
+        if (link && heading && link !== heading) describe(link, compact(heading.textContent));
+      }
+    }
+
     // Keep full copies of social posts available, including when scripts are disabled.
     for (const post of all('[data-post-id]')) {
       const body = get('p[lang]', post);
       const link = get('a', post);
       if (!body || !link) continue;
+      const source = get('.eyebrow', post);
+      const summary = compact(body.textContent);
+      const excerpt = summary.length > 58 ? summary.slice(0, 58).replace(/\s+\S*$/, '') + '…' : summary;
+      const context = [source && compact(source.textContent), excerpt].filter(Boolean).join(' · ');
+      describe(link, context);
       const box = document.createElement('div');
       box.className = 'rd-social-actions';
       post.append(box);
@@ -67,6 +86,7 @@
           body.classList.toggle('rd-clamped', !open);
           button.setAttribute('aria-expanded', String(open));
           button.textContent = open ? say('Show less', 'عرض أقل') : say('Read full text', 'اقرأ النص كاملاً');
+          describe(button, context);
         };
         setExpanded(false);
         button.addEventListener('click', () => {
