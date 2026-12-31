@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Compare packing lists with your latest orders, spot changed quantities, and flag missing and duplicate lines in English or Arabic.">
+<link rel="canonical" href="https://humoudalmunawer.com/tools/orders">
+<meta property="og:title" content="Order Change Checker · Humoud Almunawer">
+<meta property="og:description" content="Compare quantities in two order lists and flag changes before dispatch. Runs locally in English and Arabic.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://humoudalmunawer.com/tools/orders">
+<title>Order Change Checker · Humoud Almunawer</title>
+<style>
+:root{--ink:#101114;--paper:#fafafa;--card:#fff;--accent:#1745ed;--line:#d9dfe5;--gray:#555a66;--blue:#1745ed;--sky:#c7d6ff;--sans:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;}
+[lang=ar]{--sans:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);}
+button,a,label,input{touch-action:manipulation}
+button,input,textarea{font:inherit;color:inherit}
+button,.file{display:inline-flex;align-items:center;justify-content:center;min-height:40px;cursor:pointer;border:1px solid #c7d1df;background:var(--card);padding:8px 15px;border-radius:6px;font-weight:610;font-size:.87rem;gap:7px}
+button:hover,.file:hover{background:#eff2ff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid #6293ff;outline-offset:3px}
+.shell{width:min(1120px,92%);margin:auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+header .shell{height:72px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:12px;font:740 1.08rem/1.1 var(--sans);color:var(--ink);text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+#lang{background:white;border-color:#c7d1df;color:var(--ink);font-size:1rem;line-height:1.1}
+#lang:hover{background:#eff2ff}
+#back{display:inline-flex;align-items:center;gap:.6em;font-size:.9rem;font-weight:600;text-underline-offset:.22em;color:var(--blue);margin-bottom:14px}
+#back svg{width:16px;height:16px}
+[dir=rtl] #back svg{transform:rotate(180deg)}
+.intro{padding:32px 0 26px}
+h1,h2,p{margin:0}
+h1{font:710 clamp(2rem,4.6vw,3.65rem)/1.1 var(--sans);letter-spacing:-.053em}
+[lang=ar] h1{letter-spacing:0;line-height:1.4}
+.intro p{font-size:1.04rem;margin-top:8px;color:var(--gray);max-width:76ch}
+.layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(340px,1fr);gap:22px;align-items:start}
+.results,.source{border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0;overflow:hidden}
+.head{background:var(--ink);color:white;padding:20px 24px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.head h2{font-size:1.25rem;font-weight:630}
+#mode{color:var(--sky);font-size:.87rem}
+.stat{display:flex;align-items:center;gap:10px;padding-inline-start:18px;border-inline-start:1px solid #4b5b6d}
+#total{color:#b4c6ff;font:680 2.35rem/1.12 var(--sans)}
+.stat span:last-child{font-size:.85rem;max-width:9ch;line-height:1.3}
+#report{padding:0 24px 18px}
+#filters{justify-content:flex-start;gap:5px;padding:16px 0}
+.filter{border:1px solid transparent;background:none;border-radius:6px;font-weight:550;color:var(--gray);padding:7px 11px;min-height:36px}
+.filter[aria-pressed=true]{background:#edf1ff;color:#1745ed}
+table{border-collapse:collapse;width:100%;font-size:.94rem;table-layout:fixed}
+th,td{text-align:start;overflow-wrap:anywhere}
+th{font-size:.79rem;font-weight:600;color:var(--gray);padding:8px 2px}
+th:nth-child(1){width:29%}th:nth-child(2),th:nth-child(3){width:16%;text-align:center}th:nth-child(4){width:39%;padding-inline-start:12px}
+td{padding:14px 2px;border-top:1px solid #e9edf1;vertical-align:middle}
+.id{display:block;font-size:1.02rem;font-weight:650}
+.sku{color:var(--gray);font-size:.82rem;display:block}
+.qty{text-align:center;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.action{padding-inline-start:12px;line-height:1.4;font-size:.91rem}
+.action strong{display:block;color:var(--blue);margin-bottom:2px}
+.action span{color:var(--gray);display:block;font-size:.82rem}
+.changed .action strong,.changed .latest{color:#143abf;font-weight:700}
+.duplicate .action strong,.missing .action strong{color:#984029}
+.changed{background:#f0f4ff}.changed td:first-child{padding-inline-start:9px;border-inline-start:3px solid var(--accent)}
+#tablewrap{max-height:490px;overflow:auto}
+#tablewrap thead{position:sticky;top:0;background:var(--card)}
+#mixed{margin:16px 22px 0;padding:10px 13px;border-inline-start:3px solid #b67525;background:#fff1d5;font-size:.9rem}#message,#error{font-size:.95rem;padding:21px 0}
+#error{margin:18px 24px;color:#8d2b0e;overflow-wrap:anywhere}
+.tools{padding-top:18px;border-top:1px solid var(--line);gap:8px}
+#footnote{font-size:.83rem;color:var(--gray);margin-top:16px}
+#download{border-color:var(--ink)}
+.source{padding:19px 21px}
+.source h2{font-size:1.12rem;font-weight:650}
+.minor,.file{font-weight:580;border:0;color:var(--blue);background:transparent;min-height:34px;padding:5px 4px}
+.file{position:relative;text-decoration:underline;text-underline-offset:3px}
+.file input{position:absolute;inset:0;margin:0;opacity:0;max-width:100%;width:100%;cursor:pointer}
+.src{margin-top:11px}
+.src .row{margin-bottom:3px;font-size:.92rem}
+textarea{display:block;border:1px solid #c7d1df;border-radius:6px;min-height:104px;width:100%;padding:10px 13px;font:14px/1.46 ui-monospace,Menlo,Consolas,"Courier New",monospace;background:#fafbff;resize:vertical;direction:ltr;white-space:pre;overflow:auto}
+textarea[aria-invalid=true]{border:2px solid #a3451b}
+.check{display:flex;align-items:flex-start;gap:8px;margin:16px 0 14px;font-size:.86rem}
+.check input{width:17px;height:17px;accent-color:var(--blue);flex:none;margin:2px 0;cursor:pointer}
+.primary{color:white;background:var(--blue);border-color:var(--blue);min-height:46px;flex:1;font-size:.96rem}
+.primary:hover{background:#0d37ce}
+details{font-size:.86rem;color:var(--gray);margin-top:12px}
+summary{cursor:pointer;color:var(--blue);font-weight:530;padding:6px 0}
+details p{margin:6px 0}
+footer{padding:22px 0 28px;color:var(--gray);font-size:.85rem;line-height:1.55}
+footer a{color:var(--blue);text-underline-offset:4px;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.intro{padding:23px 0}.shell{max-width:680px}.source{grid-row:2}.source textarea{font-size:16px}}
+@media(max-width:520px){.shell{width:93%}.brand{font-size:1.06rem;gap:6px}.brand svg{width:32px;height:32px}header .shell{height:62px}.head{padding:15px 14px;gap:7px}.head h2{font-size:1.08rem}.stat{gap:6px;padding-inline-start:10px}.stat span:last-child{font-size:.78rem}#total{font-size:1.9rem}#report{padding:0 12px 14px}#filters{gap:2px;padding:10px 0}.filter{font-size:.81rem;padding:6px 9px}.action{font-size:.84rem;padding-inline-start:7px}.action span{font-size:.77rem}.qty,.id{font-size:.95rem}th:nth-child(1){width:26%}th:nth-child(4){width:42%;padding-inline-start:7px}th,.sku{font-size:.74rem}.intro p{font-size:.95rem}.source{padding:15px}.tools{gap:6px}.tools button{font-size:.81rem;padding:8px 10px}.changed td:first-child{padding-inline-start:5px}}
+@media print{#back,.source,#lang,#filters,.tools,footer{display:none}.layout{display:block}#tablewrap{max-height:none;overflow:visible}.head,header{background:white;color:black}#mode,#total{color:black}tr{break-inside:avoid}.results{overflow:visible}#tablewrap thead{position:static}body{background:white}}
+</style>
+</head>
+<body>
+<header><div class="shell row"><a id="home" class="brand" href="https://humoudalmunawer.com/en/">
+<svg viewBox="0 0 40 40" aria-hidden="true" fill="none"><rect width="40" height="40" rx="10" fill="#101114"/><path d="M20 4 36 20 20 36 4 20z" stroke="#b4c6ff" stroke-width="1.7"/><path d="M13 12V28M27 12V28M13 20H27" stroke="white" stroke-width="2.8"/></svg>
+<span data-t="brand">Humoud Almunawer</span></a>
+<button id="lang" lang="ar">العربية</button></div></header>
+<main class="shell">
+<section class="intro"><a id="back" href="https://humoudalmunawer.com/en/tools"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 8H2L8 2M2 8L8 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-t="allTools">All tools</span></a>
+<h1 data-t="title">Order Change Checker</h1><p data-t="intro">Compare the packing list with the latest orders. Check changed quantities and missing items before dispatch.</p></section>
+<div class="layout">
+<section class="results" id="results" aria-labelledby="rev" tabindex="-1">
+<div class="head"><div><h2 id="rev" data-t="review"></h2><p id="mode" role="status"></p></div><div class="stat"><span id="total"></span><span data-t="attention"></span></div></div>
+<div id="mixed" role="status" hidden></div>
+<div id="error" role="alert" hidden></div>
+<div id="report">
+<div id="filters" class="row"><button class="filter" data-filter="review" data-t="flagged" aria-pressed="true"></button><button class="filter" data-filter="all" data-t="all" aria-pressed="false"></button></div>
+<div id="message" hidden></div>
+<div id="tablewrap"><table aria-labelledby="rev"><thead><tr><th data-t="identifier"></th><th data-t="before"></th><th data-t="after"></th><th data-t="next"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row tools"><button id="download" data-t="download"></button><button class="minor" id="print" data-t="print"></button></div>
+<p id="footnote" data-t="note"></p></div>
+</section>
+<section class="source" aria-labelledby="files">
+<div class="row"><h2 id="files" data-t="files"></h2><button id="sample" class="minor" data-t="sample"></button></div>
+<div class="src"><div class="row"><label for="before"><strong data-t="packing"></strong></label><label class="file"><span data-t="open"></span><input type="file" id="file-before" accept=".tsv,.csv,.txt"></label></div><textarea wrap="off" id="before" spellcheck="false" autocomplete="off" autocorrect="off" rows="5"></textarea></div>
+<div class="src"><div class="row"><label for="after"><strong data-t="latest"></strong></label><label class="file"><span data-t="open"></span><input type="file" id="file-after" accept=".tsv,.csv,.txt"></label></div><textarea wrap="off" id="after" spellcheck="false" autocomplete="off" autocorrect="off" rows="5"></textarea></div>
+<label class="check"><input type="checkbox" id="digits" checked><span data-t="digits"></span></label>
+<div class="row"><button class="primary" id="compare" data-t="compare"></button><button class="minor" id="clear" data-t="clear"></button></div>
+<details><summary data-t="format"></summary><p data-t="guide"></p><p data-t="limit"></p><p data-t="privacy"></p></details>
+</section>
+</div>
+<footer class="row"><span data-t="local"></span><a id="work" data-t="work" rel="noreferrer noopener" target="_blank"></a></footer>
+</main>
+<noscript>Enable JavaScript to compare the two lists. فعّل جافاسكربت لمقارنة القائمتين.</noscript>
+<script>
+/* Standalone, local order comparison. Input is decoded UTF-8 text. */
+(() => {
+  'use strict';
+
+  const MAX_CHARS = 1_000_000;
+  const MAX_ROWS = 5_000;
+  const aliases = {
+    order: ['Order ID', 'Order', 'Order No', 'Order Number', 'Order #',
+      'PO', 'PO No', 'PO Number', 'PO ID', 'PO #', 'Purchase Order', 'Purchase Order Number',
+      'رقم الطلب', 'الطلب', 'رقم طلب', 'معرف الطلب', 'كود الطلب', 'رقم أمر الشراء', 'رقم طلب الشراء'],
+    sku: ['SKU', 'SKU Code', 'Product SKU', 'Product Code', 'Item Code', 'Item SKU',
+      'Item ID', 'Product ID', 'Item Number', 'Part Number', 'Part No', 'Product Variant SKU',
+      'رمز الصنف', 'كود الصنف', 'رقم الصنف', 'معرف الصنف', 'رمز المنتج', 'كود المنتج', 'رقم المنتج', 'معرف المنتج'],
+    qty: ['Quantity', 'Qty', 'Units', 'Order Quantity', 'Order Qty', 'Quantity Ordered',
+      'Ordered Qty', 'Ordered Quantity', 'Qty Ordered', 'الكمية', 'كمية', 'العدد', 'عدد', 'عدد الوحدات', 'الكمية المطلوبة']
+  };
+
+  const headerKey = s => s.toLowerCase()
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/[\s_.\-\u0640\u064b-\u065f\u200e\u200f]/gu, '');
+  const fields = new Map();
+  for (const [field, names] of Object.entries(aliases)) {
+    for (const name of names) fields.set(headerKey(name), field);
+  }
+
+  // Arabic-Indic and Eastern Arabic-Indic digit ranges both start at a multiple of 16.
+  const digits = s => s.replace(/[٠-٩۰-۹]/gu, c => String(c.charCodeAt(0) % 16));
+
+  function fail(code, side, row) {
+    const error = new Error(code);
+    error.code = code;
+    error.side = side;
+    if (row !== undefined) error.row = row;
+    throw error;
+  }
+
+  function delimiter(text) {
+    let quoted = false;
+    for (const c of text) {
+      if (c === '"') quoted = !quoted;
+      if (!quoted && (c === ',' || c === '\t')) return c;
+      if (!quoted && (c === '\r' || c === '\n')) break;
+    }
+    return ',';
+  }
+
+  // Quotes must enclose the whole field. Inside them, "" is a literal quote.
+  // Record numbers include the header. Embedded newlines don't advance the record.
+  function* records(text, side) {
+    const sep = delimiter(text);
+    let i = 0, row = 1;
+    while (i < text.length) {
+      const start = i;
+      const cells = [];
+      for (;;) {
+        let value;
+        if (text[i] === '"') {
+          i++;
+          value = '';
+          for (;;) {
+            const end = text.indexOf('"', i);
+            if (end < 0) fail('csv', side, row);
+            value += text.slice(i, end);
+            i = end + 1;
+            if (text[i] !== '"') break;
+            value += '"';
+            i++;
+          }
+        } else {
+          const from = i;
+          while (i < text.length && text[i] !== sep && text[i] !== '\r' && text[i] !== '\n') {
+            if (text[i] === '"') fail('csv', side, row);
+            i++;
+          }
+          value = text.slice(from, i);
+        }
+        cells.push(value.trim());
+        if (text[i] !== sep) break;
+        i++;
+      }
+      if (i < text.length && text[i] !== '\r' && text[i] !== '\n') fail('csv', side, row);
+      if (i > start) yield { cells, row };
+      if (text[i] === '\r') i++;
+      if (text[i] === '\n') i++;
+      row++;
+    }
+  }
+
+  function parse(input, normalizeIds = true, side = 'before') {
+    if (typeof input !== 'string') fail('csv', side);
+    if (input.length > MAX_CHARS) fail('size', side);
+    if (/[\u0000\ufffd]/u.test(input)) fail('csv', side);
+    const text = input.replace(/^\ufeff/, '').replace(/^[\r\n]+/, '');
+    if (!text.trim()) fail('empty', side);
+
+    const columns = new Map();
+    const result = [];
+    let width;
+    for (const { cells, row } of records(text, side)) {
+      if (width === undefined) {
+        width = cells.length;
+        cells.forEach((cell, index) => {
+          const field = fields.get(headerKey(cell));
+          if (!field) return;
+          if (columns.has(field)) fail('header', side, row);
+          columns.set(field, index);
+        });
+        if (columns.size !== 3) fail('header', side, row);
+        continue;
+      }
+      if (result.length >= MAX_ROWS) fail('size', side, row);
+      if (cells.length !== width) fail('row', side, row);
+      const order = cells[columns.get('order')];
+      const sku = cells[columns.get('sku')];
+      const qty = digits(cells[columns.get('qty')]);
+      const invalidId = /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/u;
+      if (!order || !sku || invalidId.test(order) || invalidId.test(sku)) fail('id', side, row);
+      if (!/^\d+$/.test(qty) || !Number.isSafeInteger(Number(qty))) fail('qty', side, row);
+      result.push({
+        order: normalizeIds ? digits(order) : order,
+        sku: normalizeIds ? digits(sku) : sku,
+        qty: Number(qty)
+      });
+    }
+    if (!result.length) fail('empty', side);
+    return result;
+  }
+
+  function compare(beforeText, afterText, normalizeIds = true) {
+    const rows = new Map();
+    for (const [side, text] of [['before', beforeText], ['after', afterText]]) {
+      for (const { order, sku, qty } of parse(text, normalizeIds, side)) {
+        const key = JSON.stringify([order, sku]);
+        let item = rows.get(key);
+        if (!item) {
+          item = { order, sku, before: null, after: null, status: '' };
+          rows.set(key, item);
+        }
+        // undefined is a temporary marker for a duplicate, even if all values agree.
+        item[side] = item[side] === null ? qty : undefined;
+      }
+    }
+    for (const item of rows.values()) {
+      const { before, after } = item;
+      if (before === undefined || after === undefined) {
+        item.status = 'duplicate';
+        item.before = before ?? null;
+        item.after = after ?? null;
+      } else if (before === null) item.status = 'added';
+      else if (after === null) item.status = 'missing';
+      else item.status = before === after ? 'same' : 'changed';
+    }
+    return [...rows.values()];
+  }
+
+  globalThis.OrderCheck = { compare, parse };
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const copy = {
+    allTools:['All tools','كل الأدوات'],
+    brand:['Humoud Almunawer','حمود المناور'],
+    title:['Order Change Checker','مراجعة تغييرات الطلبات'],
+    intro:['Compare the packing list with the latest orders. Check changed quantities and missing items before dispatch.','قارن قائمة التجهيز بآخر نسخة من الطلبات، وراجع الكميات المتغيّرة والأصناف الناقصة قبل الشحن.'],
+    review:['Packing review','مراجعة التجهيز'], attention:['lines to check','بنود للمراجعة'],
+    flagged:['Needs review','للمراجعة'],all:['All lines','كل البنود'],
+    identifier:['Order / SKU','الطلب والصنف'],before:['Before','قبل'],after:['After','بعد'],next:['What to check','ما الذي تراجعه؟'],
+    download:['Save review (.txt)','حفظ التقرير النصي'],print:['Print this view','طباعة المعروض'],
+    note:['A missing line may have shipped or been filtered out. Check the source before treating it as cancelled.','قد يختفي بند بسبب الشحن أو تصفية القائمة. راجع المصدر قبل اعتباره ملغى.'],
+    files:['Order lists','قوائم الطلبات'], sample:['Load example','تحميل المثال'], packing:['1. Packing list','١. قائمة التجهيز'], latest:['2. Latest orders','٢. آخر نسخة من الطلبات'],
+    open:['Open file','فتح ملف'],digits:['Match Arabic and Western digits in codes (٠٠٤٢ = 0042). Keep leading zeros.','طابق الأرقام في الرموز مثل ٠٠٤٢ و0042 مع الاحتفاظ بالأصفار في البداية.'],
+    compare:['Compare lists','مقارنة القائمتين'],clear:['Clear','مسح'],
+    format:['How to prepare your lists','كيف تجهّز القائمتين؟'],
+    guide:['Paste spreadsheet columns with a header row, or open a UTF-8 CSV or TSV file. Include Order ID, SKU and Quantity, or رقم الطلب، رمز الصنف، الكمية. Use a comma or tab between fields.','الصق الأعمدة مع صف العناوين أو افتح ملف CSV أو TSV بترميز UTF-8. استخدم عناوين رقم الطلب ورمز الصنف والكمية أو Order ID وSKU وQuantity. افصل الحقول بفاصلة إنجليزية أو علامة جدولة.'],
+    limit:['Use the same unit in both lists. Whole quantities only. Each order and SKU pair should appear once. Codes are case-sensitive. Limit per list is 5,000 lines and 1 million characters.','وحّد وحدة القياس في القائمتين واستخدم أعداداً صحيحة. اكتب كل صنف مرة واحدة في كل طلب وانتبه لحالة الأحرف. الحد لكل قائمة ٥٬٠٠٠ بند ومليون حرف.'],
+    privacy:['Use anonymized data. The checker reads only the selected files and keeps data in this tab. Saved reports include order and item codes.','استخدم بيانات من دون معلومات شخصية. تقرأ الأداة الملفات التي تختارها داخل هذه الصفحة فقط. يشمل التقرير المحفوظ أرقام الطلبات ورموز الأصناف.'],
+    local:['Runs on your device. No uploads or changes to live orders.','تتم المقارنة على جهازك من دون رفع ملفات أو تعديل طلباتك الفعلية.'],
+    work:['Request a free workflow check ↗','اطلب تقييماً مجانياً لسير العمل ↗'],
+    demo:['Example','مثال تجريبي'],input:['Your comparison','نتيجة المقارنة'], matched:['distinct lines','بنود مختلفة'],
+    changed:['Quantity changed','تغيّرت الكمية'],changedHelp:['Verify the latest count with the packer.','أكّد الكمية الجديدة مع مسؤول التجهيز.'],
+    same:['Same quantity','الكمية نفسها'],sameHelp:['This line matches.','الكمية متطابقة في القائمتين.'],
+    missing:['Missing from latest','غائب عن القائمة الأخيرة'],missingHelp:['Check the order status.','تحقّق من حالة الطلب.'],
+    added:['New in latest','بند جديد'],addedHelp:['Check if it belongs in this shipment.','تأكّد من أنه ضمن هذه الشحنة.'],
+    duplicate:['Duplicate line','بند مكرّر'],duplicateHelp:['Check repeated codes. Ambiguous counts are hidden.','راجع الرموز المكرّرة. أخفينا الكميات الملتبسة.'],
+    none:['All quantities match. No duplicate or missing lines.','تطابقت كل الكميات ولم نجد بنوداً مكررة أو ناقصة.'],
+    pending:['Waiting for comparison','بانتظار المقارنة'],dirty:['Lists changed. Select Compare lists to update the report.','تغيّرت القوائم. اضغط على مقارنة القائمتين لتحديث التقرير.'],
+    size:['Use up to 5,000 lines and 1 million characters per list.','استخدم حتى ٥٬٠٠٠ بند ومليون حرف لكل قائمة.'],
+    empty:['Include headers and at least one item in each list.','أضف صف العناوين وبنداً واحداً على الأقل لكل قائمة.'],
+    csv:['Check UTF-8 encoding, commas or tabs, and quotation marks.','تحقّق من ترميز UTF-8 والفواصل وعلامات الاقتباس.'],
+    header:['Use one column each for Order ID, SKU and Quantity.','استخدم عموداً واحداً لكل من رقم الطلب ورمز الصنف والكمية.'],
+    row:['The number of fields differs from the header.','عدد الحقول مختلف عن عدد العناوين.'],
+    qty:['Enter a whole quantity of zero or more without separators.','اكتب الكمية عدداً صحيحاً من صفر فما فوق ومن دون فواصل.'],
+    id:['Check that the order ID and SKU are both valid and present.','تأكّد من وجود رقم الطلب ورمز الصنف وصحّتهما.'],
+    record:['record','سجل'],reading:['Reading file…','جارٍ قراءة الملف…'],
+    reset:['Replace both lists with the example?','هل تريد استبدال القائمتين بالمثال؟'],
+    mixed:['One list still matches the example. Check that you selected both of your own lists before using this result.','إحدى القائمتين ما زالت مطابقة للمثال. تأكّد من اختيار قائمتَيك قبل الاعتماد على النتيجة.'],
+    partial:['Example data present','توجد بيانات من المثال']
+  };
+  const $ = id => document.getElementById(id);
+  const example = {"before":"Order ID,SKU,Quantity\n0042,CTN-01,12\n0043,CTN-02,4\n0044,CTN-03,3\n0045,CTN-01,8","after":"رقم الطلب,رمز الصنف,الكمية\n٠٠٤٣,CTN-02,٤\n٠٠٤٢,CTN-01,١٠\n٠٠٤٥,CTN-01,٨\n٠٠٤٦,CTN-04,٢"};
+  const sides = ['before','after'], jobs = {before:0,after:0}, reading = new Set();
+  let ar = location.hash === '#ar', result = null, filter = 'review', error = null;
+  const t = k => copy[k][ar ? 1 : 0];
+  const n = v => v == null ? '—' : ar ? String(v).replace(/[0-9]/g, x=>'٠١٢٣٤٥٦٧٨٩'[Number(x)]) : String(v);
+  const demo = () => sides.every(k=>$(k).value.trim() === example[k].trim());
+  const visibleRows = () => result.filter(r=>filter==='all'||r.status!=='same');
+  function el(tag, text, cls) {
+    const node=document.createElement(tag);
+    node.textContent=text;
+    if(cls) node.className=cls;
+    return node;
+  }
+  function render() {
+    const valid = result !== null;
+    const partial = valid && sides.filter(k=>$(k).value.trim()===example[k].trim()).length===1;
+    $('mixed').hidden=!partial;
+    $('mixed').textContent=partial?t('mixed'):'';
+    $('report').hidden=!valid;
+    $('error').hidden=valid;
+    $('compare').disabled=reading.size>0;
+    for(const side of sides) $(side).setAttribute('aria-invalid', String(error?.side===side));
+    if(!valid) {
+      $('rows').replaceChildren();
+      $('total').textContent='—';
+      $('mode').textContent=t('pending');
+      const sideName = error?.side==='before'?'packing':'latest';
+      const pre = error?.side ? t(sideName)+(error.row?' · '+t('record')+' '+n(error.row):'')+' — ':'';
+      $('error').textContent=reading.size?t('reading'):pre+t(error?.code||'dirty');
+      return;
+    }
+    $('error').textContent='';
+    $('mode').textContent=(demo()?t('demo'):partial?t('partial'):t('input'))+' · '+n(result.length)+' '+t('matched');
+    $('total').textContent=n(result.filter(r=>r.status!=='same').length);
+    document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+    const view=visibleRows();
+    $('message').hidden=view.length>0;
+    $('message').textContent=view.length?'':t('none');
+    $('tablewrap').hidden=view.length===0;
+    const list=document.createDocumentFragment();
+    for(const item of view){
+      const tr=el('tr','',item.status), key=el('td',''), action=el('td','','action');
+      key.append(el('bdi',item.order,'id'),el('bdi',item.sku,'sku'));
+      action.append(el('strong',t(item.status)),el('span',t(item.status+'Help')));
+      tr.append(key,el('td',n(item.before),'qty'),el('td',n(item.after),'qty latest'),action);
+      list.append(tr);
+    }
+    $('rows').replaceChildren(list);
+    $('tablewrap').scrollTop=0;
+  }
+  function translate(){
+    document.documentElement.lang=ar?'ar':'en';
+    document.documentElement.dir=ar?'rtl':'ltr';
+    document.title=t('title')+' · '+t('brand');
+    $('lang').lang=ar?'en':'ar';
+    $('lang').textContent=ar?'English':'العربية';
+    document.querySelectorAll('[data-t]').forEach(x=>x.textContent=t(x.dataset.t));
+    const root='https://humoudalmunawer.com/'+(ar?'ar':'en')+'/';
+    $('home').href=root;
+    $('back').href=root+'tools';
+    $('work').href='https://humoudalmunawer.com/'+(ar?'ar':'en')+'/work-with-ventram';
+    $('before').placeholder=$('after').placeholder=ar?'رقم الطلب,رمز الصنف,الكمية':'Order ID,SKU,Quantity';
+    render();
+  }
+  function invalidate(e=null){result=null;error=e;render();}
+  function run(scroll=false) {
+    if(reading.size) return;
+    error=null;filter='review';
+    try {result=OrderCheck.compare($('before').value,$('after').value,$('digits').checked);}
+    catch(e){result=null;error=e.code?e:{code:'csv'};}
+    render();
+    if(scroll) {
+      $('results').focus({preventScroll:true});
+      $('results').scrollIntoView({block:'nearest'});
+    }
+  }
+  function cancel(side) {jobs[side]++;reading.delete(side);$('file-'+side).value='';}
+  function fill(useExample){
+    for(const k of sides){cancel(k);$(k).value=useExample?example[k]:'';}
+    $('digits').checked=true;
+    if(useExample)run();else{invalidate({code:'empty'});$('before').focus();}
+  }
+  for(const side of sides) {
+    $(side).addEventListener('input',()=>{cancel(side);invalidate();});
+    $('file-'+side).addEventListener('change',async e=>{
+      const file=e.target.files[0];
+      if(!file)return;
+      const id=++jobs[side];
+      reading.add(side);$(side).value='';invalidate();
+      let nextError=null;
+      try {
+        if(file.size>4000000) throw {code:'size'};
+        const txt=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+        if(txt.length>1000000)throw {code:'size'};
+        if(id===jobs[side])$(side).value=txt;
+      } catch(err) {nextError={code:err.code==='size'?'size':'csv',side};}
+      finally {
+        if(id===jobs[side]){reading.delete(side);e.target.value='';invalidate(nextError);}
+      }
+    });
+  }
+  $('digits').onchange=()=>run();
+  $('lang').onclick=()=>{ar=!ar;translate();location.hash=ar?'ar':'en'};
+  $('sample').onclick=()=>{if(demo()||sides.every(k=>!$(k).value.trim())||confirm(t('reset')))fill(true)};
+  $('clear').onclick=()=>fill(false);
+  $('compare').onclick=()=>run(true);
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;render()});
+  $('print').onclick=()=>window.print();
+  $('download').onclick=()=>{
+    if(!result)return;
+    const view=visibleRows();
+    const lines=[t('title')+' · '+t('brand'),$('mode').textContent+' · '+t(filter==='all'?'all':'flagged'),t('note'),''];
+    if(!$('mixed').hidden)lines.push(t('mixed'),'');
+    for(const r of view) lines.push(t('identifier')+'   '+r.order+' / '+r.sku,t('before')+' '+n(r.before)+'   '+t('after')+' '+n(r.after),'  '+t(r.status)+' · '+t(r.status+'Help'),'');
+    if(!view.length)lines.push(t('none'));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+    a.download='order-review-'+(ar?'ar':'en')+'.txt';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  };
+  if(typeof window!=='undefined')window.addEventListener('hashchange',()=>{
+    const next=location.hash==='#ar';
+    if(next!==ar){ar=next;translate();}
+  });
+  fill(true);translate();
+})();
+
+</script>
+</body>
+</html>
