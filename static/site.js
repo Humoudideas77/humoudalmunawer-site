@@ -36,7 +36,11 @@
     function render(check) {
       const n = amount.valueAsNumber;
       const good = Number.isInteger(n) && n >= 0 && n <= 12;
-      buttons.forEach(b => {b.disabled = good && (Number(b.dataset.step)<0 ? n === 0 : n === 12);});
+      buttons.forEach(b => {
+        const blocked = good && (Number(b.dataset.step)<0 ? n === 0 : n === 12);
+        b.disabled = false;
+        b.setAttribute('aria-disabled', String(blocked));
+      });
       amount.setAttribute('aria-invalid', String(!good));
       result.classList.toggle('active', check);
       if (!good) {
@@ -56,6 +60,7 @@
       }
     }
     buttons.forEach(b => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-disabled') === 'true') return;
       const current = Number.isFinite(amount.valueAsNumber) ? Math.round(amount.valueAsNumber) : 10;
       amount.value = Math.max(0,Math.min(12,current + Number(b.dataset.step)));
       render(false);
