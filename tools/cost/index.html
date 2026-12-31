@@ -77,7 +77,9 @@ summary{font-weight:600;color:var(--blue);font-size:.91rem;padding:7px 0}
 #gap{color:#d1dcf1;font-size:.98rem;line-height:1.5}
 .bars{border-bottom:1px solid var(--line);padding:20px clamp(18px,2.25vw,28px) 22px}
 .bar + .bar{margin-top:16px}
-.bar bdi{font-size:1.06rem;font-weight:680;overflow-wrap:anywhere}
+.bar bdi,#gap bdi,.details dd bdi{font-size:1.06rem;font-weight:680;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;white-space:nowrap}
+#gap bdi{font-size:inherit;font-weight:650;color:inherit}
+.details dd bdi{font-size:inherit;font-weight:inherit}
 .track{background:#ecf0f4;border-radius:3px;height:11px;overflow:hidden;margin-top:8px}
 .track i{display:block;height:100%;background:var(--blue);transition:width .24s ease;border-radius:3px}
 .detailbox{padding:10px clamp(18px,2.25vw,28px) 21px}
@@ -323,7 +325,7 @@ function example(){
   const label=pair=>tr(...pair);
   const number=value=>ar?String(value).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/\./g,'٫').replace(/,/g,'٬'):String(value);
   const count=value=>number(String(value).replace(/\B(?=(\d{3})+(?!\d))/g,','));
-  const price=value=>number(displayAmount(value,['KWD','BHD','OMR'].includes(currency)?3:2));
+  const price=value=>displayAmount(value,['KWD','BHD','OMR'].includes(currency)?3:2);
   const show=value=>typeof value==='bigint'?count(value):typeof value==='string'?number(value):price(value);
   const money=value=>value?currency+' '+price(value):'—';
   const isolate=value=>'\u2066'+value+'\u2069';
@@ -428,7 +430,7 @@ function example(){
       put('lead',label(config.equal));put('gap',label(config.tie));
     }else{
       put('lead',label(config.outcome[winner<0?0:1]));
-      put('gap',label(config.save)+'  '+isolate(money(gap)));
+      $('gap').replaceChildren(document.createTextNode(label(config.save)+' '), figure(money(gap)));
     }
     const greatest=records.map(r=>r.metric).filter(Boolean).reduce((max,v)=>cmp(v,max)>0?v:max,amount(0n));
     records.forEach(({metric},i)=>{
@@ -443,7 +445,10 @@ function example(){
       const group=newEl('div','','details');
       group.append(newEl('dt',label(detail)));
       for(const rec of records){
-        const dd=newEl('dd');dd.append(figure(show(rec.details[j])));group.append(dd);
+        const dd=newEl('dd');
+        const value=rec.details[j];
+        dd.append(figure(value && typeof value==='object' ? money(value) : show(value)));
+        group.append(dd);
       }
       $('details').append(group);
     });
@@ -451,13 +456,16 @@ function example(){
   function report(){
     const {records}=calculate(raw);
     if(!records)return;
-    const lines=[document.title,'',label(config.key),'', $('lead').textContent, $('gap').textContent,'',tr('Currency','العملة')+'  '+currency];
+    const lines=[document.title,'',label(config.key),'',$('lead').textContent,$('gap').textContent,'',tr('Currency','العملة')+'  '+currency];
     for(const def of config.common) lines.push(label(def.label)+'  '+isolate(number(clean(raw[def.name]))));
     for(const [i,v] of variants.entries()){
       lines.push('',label(config.names[i]));
       for(const def of config.rows) lines.push(label(def.label)+'  '+isolate(number(clean(raw[def.name+v]))));
       lines.push('',label(config.key)+'  '+isolate(money(records[i].metric)));
-      config.detailLabels.forEach((def,j)=>lines.push(label(def)+'  '+isolate(show(records[i].details[j]))));
+      config.detailLabels.forEach((def,j)=>{
+        const value=records[i].details[j];
+        lines.push(label(def)+'  '+isolate(value && typeof value==='object' ? money(value) : show(value)));
+      });
     }
     lines.push('',label(config.disclaimer),...config.help.map(label));
     const link=newEl('a');

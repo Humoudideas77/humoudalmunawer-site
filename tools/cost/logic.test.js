@@ -46,7 +46,7 @@ function mount(hash=''){
       addEventListener(name,fn){this.events[name]=fn;},click(){this.events.click?.();}};
   }
   for(const m of file.matchAll(/<([a-z]+)[^>]*\sid="([^"]+)"/g))dom[m[2]]=node(m[1]);
-  const document={getElementById:id=>dom[id],createElement:node,documentElement:{}};
+  const document={getElementById:id=>dom[id],createElement:node,createTextNode:text=>({tag:'#text',textContent:text,children:[]}),documentElement:{}};
   const fake={document,location:{hash},window:node('window'),confirm:()=>true,Blob,setTimeout:()=>{},URL:{createObjectURL:b=>downloads.push(b)}};
   vm.runInContext(scripts.join('\n'),vm.createContext(fake));
   return {dom,document,downloads};
@@ -66,7 +66,18 @@ test('switch languages, preserve edits, suppress stale results, reset and save a
   dom.currency.value='EUR';dom.currency.events.change();dom.save.click();
   assert.match(await downloads[0].text(),/EUR/);
   dom.reset.click();assert.equal(dom.currency.value,'KWD');
-  assert.equal(dom.count.value,example().count);assert.ok(dom.gap.textContent.length);
+  assert.equal(dom.count.value,example().count);assert.ok(dom.gap.children.length);
+});
+test('Arabic currency amounts stay in Latin digits inside isolated LTR elements',()=>{
+  const {dom}=mount('#ar');
+  const totals=dom.bars.children.map(bar=>bar.children[0].children[1]);
+  assert.deepEqual(totals.map(node=>[node.tag,node.dir,node.textContent]),[['bdi','ltr','KWD 0.250'],['bdi','ltr','KWD 0.178947']]);
+  const gap=dom.gap.children.find(node=>node.tag==='bdi');
+  assert.equal(gap.dir,'ltr');
+  assert.equal(gap.textContent,'KWD 0.071053');
+  const batch=dom.details.children[4].children.slice(1).map(cell=>cell.children[0]);
+  assert.deepEqual(batch.map(node=>[node.dir,node.textContent]),[['ltr','KWD 20.000'],['ltr','KWD 17.000']]);
+  assert.equal(dom.rate.value,'12');
 });
 test('the sample counts retries and review and divides by accepted results',()=>{
   const {records:[a,b],winner,gap}=run();
