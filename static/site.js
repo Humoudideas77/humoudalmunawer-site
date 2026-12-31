@@ -69,11 +69,6 @@
     amount.addEventListener('keydown', e => {if (e.key === 'Enter') render(true);});
     $('.check-now').addEventListener('click', () => render(true));
     render(false);
-    if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches) {
-      const stage = $('.stage');
-      stage.addEventListener('pointermove', e => stage.style.setProperty('--shine', (100*e.clientX/innerWidth)+'%'));
-      stage.addEventListener('pointerleave', () => stage.style.removeProperty('--shine'));
-    }
   }
   const search = $('#lookup');
   if (search) {
