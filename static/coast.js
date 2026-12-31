@@ -161,10 +161,10 @@
       ],{duration:3600,easing:ease,fill:'forwards'});
       dawnBeam=beam.animate([
         {left:'100%',opacity:0,offset:0},
-        {left:'100%',opacity:.94,offset:.08},
+        {left:'80.95238%',opacity:.94,offset:.08},
         {left:'0%',opacity:.94,offset:.42},
         {left:'0%',opacity:.94,offset:.58},
-        {left:'100%',opacity:.94,offset:.92},
+        {left:'80.95238%',opacity:.94,offset:.92},
         {left:'100%',opacity:0,offset:1}
       ],{duration:3600,easing:ease,fill:'forwards'});
       const finish=()=>{
